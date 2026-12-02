@@ -1,0 +1,1259 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Control Diario de proyectos COSEINCO</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#F5F8FB;
+    --surface:#FFFFFF;
+    --surface-alt:#EFF4F8;
+    --ink:#0A2540;
+    --ink-soft:#4A5A72;
+    --ink-faint:#7C8AA0;
+    --line:#DCE4EC;
+    --accent:#0284C7;
+    --accent-ink:#FFFFFF;
+    --accent-soft:#E0F2FE;
+    --good:#16A34A;
+    --good-soft:#DCFCE7;
+    --warn:#B45309;
+    --warn-soft:#FEF3C7;
+    --bad:#DC2626;
+    --bad-soft:#FEE2E2;
+    --cat-labor:#1D4E89;
+    --cat-labor-soft:#E1EAF5;
+    --cat-materials:#0E7490;
+    --cat-materials-soft:#DDF3F6;
+    --cat-transport:#B45309;
+    --cat-transport-soft:#FBEBD4;
+    --shadow:0 1px 2px rgba(10,37,64,.06), 0 8px 24px -12px rgba(10,37,64,.18);
+    --radius:10px;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0A1220;
+      --surface:#101A2C;
+      --surface-alt:#0D1626;
+      --ink:#E9EFF7;
+      --ink-soft:#A9B7CC;
+      --ink-faint:#71809A;
+      --line:#233149;
+      --accent:#38BDF8;
+      --accent-ink:#04121C;
+      --accent-soft:#123047;
+      --good:#34D399;
+      --good-soft:#0E2E22;
+      --warn:#FBBF24;
+      --warn-soft:#332309;
+      --bad:#F87171;
+      --bad-soft:#3A1414;
+      --cat-labor:#6C93D6;
+      --cat-labor-soft:#152238;
+      --cat-materials:#4FC6DE;
+      --cat-materials-soft:#0E2A2E;
+      --cat-transport:#E0A868;
+      --cat-transport-soft:#33230F;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0A1220;
+    --surface:#101A2C;
+    --surface-alt:#0D1626;
+    --ink:#E9EFF7;
+    --ink-soft:#A9B7CC;
+    --ink-faint:#71809A;
+    --line:#233149;
+    --accent:#38BDF8;
+    --accent-ink:#04121C;
+    --accent-soft:#123047;
+    --good:#34D399;
+    --good-soft:#0E2E22;
+    --warn:#FBBF24;
+    --warn-soft:#332309;
+    --bad:#F87171;
+    --bad-soft:#3A1414;
+    --cat-labor:#6C93D6;
+    --cat-labor-soft:#152238;
+    --cat-materials:#4FC6DE;
+    --cat-materials-soft:#0E2A2E;
+    --cat-transport:#E0A868;
+    --cat-transport-soft:#33230F;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+    color-scheme: dark;
+  }
+
+  *{ box-sizing:border-box; }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height:1.5;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; padding:28px 20px 64px; }
+
+  .eyebrow{
+    font-family:'IBM Plex Sans Condensed', 'IBM Plex Sans', sans-serif;
+    font-weight:600;
+    font-size:.72rem;
+    letter-spacing:.11em;
+    text-transform:uppercase;
+    color:var(--accent);
+  }
+  header h1{
+    margin:.3rem 0 .2rem;
+    font-size:clamp(1.5rem, 1.1rem + 1.6vw, 2.05rem);
+    font-weight:700;
+    letter-spacing:-.01em;
+    text-wrap:balance;
+  }
+  header p.sub{
+    margin:0 0 20px;
+    color:var(--ink-soft);
+    max-width:66ch;
+    font-size:.95rem;
+  }
+
+  .example-note{
+    display:flex; align-items:center; gap:10px;
+    background:var(--accent-soft);
+    border:1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    color:var(--ink);
+    border-radius:var(--radius);
+    padding:10px 14px;
+    font-size:.85rem;
+    margin-bottom:22px;
+  }
+  .example-note strong{ color:var(--accent); }
+  .example-note button{
+    margin-left:auto;
+    background:none; border:1px solid var(--line); color:var(--ink-soft);
+    border-radius:6px; padding:5px 10px; font-size:.78rem; cursor:pointer;
+    font-family:inherit; white-space:nowrap;
+  }
+  .example-note button:hover{ color:var(--ink); border-color:var(--ink-faint); }
+
+  .field{ display:flex; flex-direction:column; gap:5px; min-width:0; }
+  .field label{
+    font-size:.72rem; font-weight:600; color:var(--ink-faint);
+    text-transform:uppercase; letter-spacing:.06em;
+  }
+  input, select{
+    font-family:inherit;
+    font-size:.92rem;
+    color:var(--ink);
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 10px;
+    width:100%;
+    min-width:0;
+  }
+  input:focus, select:focus, button:focus-visible, summary:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:1px;
+    border-color:var(--accent);
+  }
+  input[type="number"], input[type="date"]{ font-family:'IBM Plex Mono', monospace; font-variant-numeric:tabular-nums; }
+  input[readonly]{ background:var(--surface-alt); color:var(--ink-soft); }
+
+  .layout{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 360px;
+    gap:22px;
+    align-items:start;
+  }
+  @media (max-width:900px){
+    .layout{ grid-template-columns:1fr; }
+    .sidebar{ position:static !important; }
+  }
+
+  /* panels */
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:18px;
+    margin-bottom:26px;
+  }
+  .panel-head{ margin-bottom:14px; }
+  .panel-head h2, .section-title{ margin:0; font-size:1.05rem; font-weight:700; }
+  .panel-head p, .section-cap{ margin:2px 0 0; font-size:.8rem; color:var(--ink-soft); }
+  .section-title{ margin-top:2px; }
+  .section-cap{ margin-bottom:14px; }
+
+  /* quote upload */
+  .dropzone{
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    border:1.5px dashed var(--ink-faint);
+    border-radius:10px;
+    padding:16px 18px;
+    background:var(--surface-alt);
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .dropzone.drag{ border-color:var(--accent); background:var(--accent-soft); }
+  .dz-main{ flex:1; min-width:220px; }
+  .dz-main strong{ display:block; font-size:.92rem; }
+  .dz-status{ font-size:.8rem; color:var(--ink-soft); margin-top:2px; overflow-wrap:anywhere; }
+  .dz-status.ok{ color:var(--good); }
+  .dz-status.err{ color:var(--bad); }
+  .quote-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;
+    margin:16px 0 4px;
+  }
+  @media (max-width:760px){ .quote-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:420px){ .quote-grid{ grid-template-columns:1fr; } }
+  .quote-grid .span2{ grid-column:span 2; }
+  details.quote-lines{ margin-top:14px; border-top:1px solid var(--line); padding-top:6px; }
+  details.quote-lines summary{
+    cursor:pointer; font-size:.84rem; font-weight:600; color:var(--ink-soft);
+    padding:8px 0; display:flex; justify-content:space-between; gap:12px;
+  }
+  details.quote-lines summary .sum-v{ font-family:'IBM Plex Mono', monospace; color:var(--ink); }
+  .venta-grid{
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px;
+    margin-top:14px; padding-top:14px; border-top:1px solid var(--line);
+  }
+  @media (max-width:560px){ .venta-grid{ grid-template-columns:1fr; } }
+  .venta-grid .big input{ font-weight:600; font-size:1.02rem; }
+  .hint{ font-size:.74rem; color:var(--ink-faint); margin:8px 0 0; }
+
+  /* cost cards */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    margin-bottom:16px;
+    overflow:hidden;
+  }
+  .cat-head{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    padding:12px 16px;
+    border-left:4px solid var(--cat-color);
+    background:var(--cat-soft);
+  }
+  .cat-head h3{ margin:0; font-size:.95rem; font-weight:600; color:var(--ink); }
+  .cat-head .cat-sub{ font-size:.76rem; color:var(--ink-soft); margin-top:2px; }
+  .cat-total{ text-align:right; }
+  .cat-subtotal{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600; font-size:1rem;
+    color:var(--cat-color);
+    white-space:nowrap;
+  }
+  .cat-pct{ font-size:.72rem; color:var(--ink-soft); font-family:'IBM Plex Mono', monospace; }
+
+  .rows{ padding:6px 16px 4px; overflow-x:auto; }
+  .row-grid{
+    display:grid;
+    grid-template-columns:var(--cols);
+    gap:10px;
+    padding:10px 0;
+    border-bottom:1px solid var(--line);
+    align-items:end;
+  }
+  .rows > div > .row-grid:last-child{ border-bottom:none; }
+  .row-grid .col-label{
+    font-size:.68rem; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.05em;
+    margin-bottom:4px; display:block;
+  }
+  .subtotal-cell{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.9rem; font-weight:500;
+    color:var(--ink-soft);
+    padding:8px 0;
+    text-align:right;
+    white-space:nowrap;
+  }
+  .row-head-labels{ display:none; border-bottom:none; padding-bottom:0; }
+  .row-head-labels span{
+    font-size:.68rem; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.05em;
+  }
+  .row-head-labels span.r{ text-align:right; }
+  @media (min-width:640px){
+    .row-head-labels{ display:grid; }
+    .row-grid .col-label{ display:none; }
+  }
+  @media (max-width:639px){
+    .row-grid{ grid-template-columns:1fr 1fr 32px !important; }
+    .row-grid > div:first-child{ grid-column:1 / -1; }
+  }
+  .remove-btn{
+    width:30px; height:30px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink-faint);
+    border-radius:7px;
+    cursor:pointer;
+    font-size:.95rem;
+    line-height:1;
+    align-self:end;
+    margin-bottom:1px;
+  }
+  .remove-btn:hover{ color:var(--bad); border-color:var(--bad); }
+
+  .cat-foot{ display:flex; justify-content:flex-end; padding:10px 16px 16px; }
+  .add-btn{
+    font-family:inherit;
+    font-size:.82rem; font-weight:600;
+    color:var(--cat-color);
+    background:var(--cat-soft);
+    border:1px dashed var(--cat-color);
+    border-radius:7px;
+    padding:7px 13px;
+    cursor:pointer;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .add-btn:hover{ filter:brightness(0.96); }
+
+  /* sidebar */
+  .sidebar{
+    position:sticky; top:20px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px;
+  }
+  .sidebar h2{ margin:0 0 4px; font-size:.95rem; font-weight:700; }
+  .sidebar .sidebar-sub{ font-size:.76rem; color:var(--ink-faint); margin-bottom:16px; overflow-wrap:anywhere; }
+
+  .venta-line{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:10px; }
+  .venta-line .k{ font-size:.8rem; color:var(--ink-soft); }
+  .venta-line .v{ font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:1.15rem; }
+
+  .budget{ position:relative; margin:4px 0 34px; }
+  .budget-track{
+    display:flex; height:14px; border-radius:7px; overflow:hidden;
+    background:var(--surface-alt); border:1px solid var(--line);
+  }
+  .budget-track span{ height:100%; }
+  .budget-mark{
+    position:absolute; top:-5px; height:24px; width:0;
+    border-left:2px solid var(--ink);
+  }
+  .budget-mark-label{
+    position:absolute; top:24px; font-size:.68rem; font-weight:600; color:var(--ink);
+    white-space:nowrap; letter-spacing:.03em; text-transform:uppercase;
+  }
+  .budget-zero{ position:absolute; top:24px; left:0; font-size:.68rem; color:var(--ink-faint); font-family:'IBM Plex Mono', monospace; }
+
+  .stat-row{
+    display:flex; justify-content:space-between; align-items:baseline; gap:10px;
+    padding:9px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .stat-row .k{ font-size:.82rem; color:var(--ink-soft); display:flex; align-items:center; gap:7px; }
+  .stat-row .k .dot{ width:8px; height:8px; border-radius:50%; display:inline-block; flex:none; }
+  .stat-row .v{ font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:.92rem; text-align:right; }
+  .stat-row .v small{ display:block; font-weight:400; font-size:.7rem; color:var(--ink-faint); }
+
+  .result{ margin-top:16px; background:var(--surface-alt); border-radius:8px; padding:14px 16px; }
+  .result .label{ font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint); }
+  .result .price{ font-family:'IBM Plex Mono', monospace; font-size:1.7rem; font-weight:600; color:var(--ink); margin:2px 0 4px; }
+  .result .price.neg{ color:var(--bad); }
+  .result .mrg{ font-family:'IBM Plex Mono', monospace; font-size:.85rem; color:var(--ink-soft); margin-bottom:10px; }
+  .chip{ display:inline-flex; align-items:center; gap:6px; font-size:.78rem; font-weight:600; padding:4px 10px; border-radius:999px; }
+  .chip.good{ background:var(--good-soft); color:var(--good); }
+  .chip.warn{ background:var(--warn-soft); color:var(--warn); }
+  .chip.bad{ background:var(--bad-soft); color:var(--bad); }
+  .chip .dot2{ width:7px; height:7px; border-radius:50%; background:currentColor; }
+
+  .actions{ display:flex; gap:8px; margin-top:14px; }
+  .btn{ font-family:inherit; font-size:.85rem; font-weight:600; border-radius:8px; padding:9px 12px; cursor:pointer; flex:1; text-align:center; }
+  .btn.primary{ background:var(--accent); color:var(--accent-ink); border:1px solid var(--accent); }
+  .btn.primary:hover{ filter:brightness(1.05); }
+  .btn.ghost{ background:transparent; color:var(--ink-soft); border:1px solid var(--line); }
+  .btn.ghost:hover{ color:var(--ink); border-color:var(--ink-faint); }
+  .btn:disabled{ opacity:.5; cursor:not-allowed; }
+  .btn:disabled:hover{ filter:none; border-color:var(--line); color:var(--ink-soft); }
+  .btn.inline{ flex:none; }
+
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:var(--bg);
+    padding:9px 16px; border-radius:8px; font-size:.85rem; font-weight:500;
+    opacity:0; pointer-events:none; transition:opacity .18s ease, transform .18s ease;
+    z-index:20; max-width:90vw;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  footer.note{ margin-top:10px; font-size:.76rem; color:var(--ink-faint); max-width:74ch; }
+
+  @media (prefers-reduced-motion: reduce){
+    .toast, .dropzone{ transition:none; }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">COSEINCO · Herramientas internas</div>
+    <h1>Control Diario de Proyectos</h1>
+    <p class="sub">Sube la cotización en PDF como información de venta y registra los gastos por sección (mano de obra, repuestos/insumos y transporte). Verás cuánto de la venta ya se consumió y cuál es el margen real del proyecto.</p>
+  </header>
+
+  <div class="example-note" id="exampleNote">
+    <span><strong>Proyecto de ejemplo.</strong> Sube tu cotización en PDF para reemplazar la información de venta y ajusta los gastos de cada sección.</span>
+    <button id="dismissNote" type="button">Entendido</button>
+  </div>
+
+  <div class="layout">
+    <div class="main">
+
+      <section class="panel" id="ventaPanel" aria-labelledby="ventaTitle">
+        <div class="panel-head">
+          <h2 id="ventaTitle">Información de venta</h2>
+          <p>La cotización en PDF define cuánto se le vende al cliente. Revisa los datos que se lean y corrige lo que haga falta.</p>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <div class="dz-main">
+            <strong>Cotización en PDF</strong>
+            <div class="dz-status" id="dzStatus" role="status" aria-live="polite">Arrastra el archivo aquí o elige uno desde tu equipo.</div>
+          </div>
+          <button class="btn primary inline" id="pickBtn" type="button">Subir cotización PDF</button>
+          <input id="pdfInput" type="file" accept="application/pdf,.pdf" hidden>
+        </div>
+
+        <div class="quote-grid">
+          <div class="field">
+            <label for="qNumero">N° de cotización</label>
+            <input id="qNumero" type="text" placeholder="Ej. S01234">
+          </div>
+          <div class="field span2">
+            <label for="qCliente">Cliente</label>
+            <input id="qCliente" type="text" placeholder="Razón social del cliente">
+          </div>
+          <div class="field">
+            <label for="qFecha">Fecha</label>
+            <input id="qFecha" type="date">
+          </div>
+          <div class="field">
+            <label for="qMoneda">Moneda de la cotización</label>
+            <select id="qMoneda">
+              <option value="PEN">Soles (S/)</option>
+              <option value="USD">Dólares (US$)</option>
+            </select>
+          </div>
+          <div class="field" id="qTcWrap" hidden>
+            <label for="qTc">Tipo de cambio (S/ por US$)</label>
+            <input id="qTc" type="number" min="0" step="0.001" inputmode="decimal">
+          </div>
+        </div>
+
+        <details class="quote-lines" id="quoteLines" open>
+          <summary><span>Detalle de la cotización</span><span class="sum-v" id="linesSum">—</span></summary>
+          <div class="rows">
+            <div class="row-grid row-head-labels" data-head="lines"></div>
+            <div data-rows="lines"></div>
+          </div>
+          <div class="cat-foot">
+            <button class="add-btn" style="--cat-color:var(--accent); --cat-soft:var(--accent-soft);" data-add="lines" type="button">+ Agregar línea</button>
+          </div>
+        </details>
+
+        <div class="venta-grid">
+          <div class="field big">
+            <label for="qVenta" id="qVentaLabel">Venta sin IGV</label>
+            <input id="qVenta" type="number" min="0" step="0.01" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="qIgv">IGV (18%)</label>
+            <input id="qIgv" type="text" readonly tabindex="-1">
+          </div>
+          <div class="field">
+            <label for="qTotal">Total con IGV</label>
+            <input id="qTotal" type="text" readonly tabindex="-1">
+          </div>
+        </div>
+        <p class="hint">La venta sin IGV es la base para calcular el margen. Si editas las líneas del detalle, se recalcula con su suma; también puedes ajustarla a mano.</p>
+      </section>
+
+      <h2 class="section-title">Gastos del proyecto</h2>
+      <p class="section-cap">Registra cada gasto en su sección. Todo se acumula para el proyecto completo.</p>
+
+      <section class="card" data-cat="labor">
+        <div class="cat-head" style="--cat-color:var(--cat-labor); --cat-soft:var(--cat-labor-soft);">
+          <div>
+            <h3>Mano de obra</h3>
+            <div class="cat-sub">Horas de técnico × tarifa por hora</div>
+          </div>
+          <div class="cat-total">
+            <div class="cat-subtotal" data-subtotal="labor">S/ 0.00</div>
+            <div class="cat-pct" data-pct="labor">0% de la venta</div>
+          </div>
+        </div>
+        <div class="rows">
+          <div class="row-grid row-head-labels" data-head="labor" aria-hidden="true"></div>
+          <div data-rows="labor"></div>
+        </div>
+        <div class="cat-foot">
+          <button class="add-btn" style="--cat-color:var(--cat-labor); --cat-soft:var(--cat-labor-soft);" data-add="labor" type="button">+ Agregar técnico / línea</button>
+        </div>
+      </section>
+
+      <section class="card" data-cat="materials">
+        <div class="cat-head" style="--cat-color:var(--cat-materials); --cat-soft:var(--cat-materials-soft);">
+          <div>
+            <h3>Repuestos / Insumos</h3>
+            <div class="cat-sub">Cantidad × costo unitario</div>
+          </div>
+          <div class="cat-total">
+            <div class="cat-subtotal" data-subtotal="materials">S/ 0.00</div>
+            <div class="cat-pct" data-pct="materials">0% de la venta</div>
+          </div>
+        </div>
+        <div class="rows">
+          <div class="row-grid row-head-labels" data-head="materials" aria-hidden="true"></div>
+          <div data-rows="materials"></div>
+        </div>
+        <div class="cat-foot">
+          <button class="add-btn" style="--cat-color:var(--cat-materials); --cat-soft:var(--cat-materials-soft);" data-add="materials" type="button">+ Agregar repuesto / insumo</button>
+        </div>
+      </section>
+
+      <section class="card" data-cat="transport">
+        <div class="cat-head" style="--cat-color:var(--cat-transport); --cat-soft:var(--cat-transport-soft);">
+          <div>
+            <h3>Transporte / Viáticos</h3>
+            <div class="cat-sub">Movilidad, combustible, alimentación</div>
+          </div>
+          <div class="cat-total">
+            <div class="cat-subtotal" data-subtotal="transport">S/ 0.00</div>
+            <div class="cat-pct" data-pct="transport">0% de la venta</div>
+          </div>
+        </div>
+        <div class="rows">
+          <div class="row-grid row-head-labels" data-head="transport" aria-hidden="true"></div>
+          <div data-rows="transport"></div>
+        </div>
+        <div class="cat-foot">
+          <button class="add-btn" style="--cat-color:var(--cat-transport); --cat-soft:var(--cat-transport-soft);" data-add="transport" type="button">+ Agregar concepto</button>
+        </div>
+      </section>
+
+      <footer class="note">Umbral de margen real: verde ≥ 30% · amarillo 15–29% · rojo &lt; 15%, sobre la venta sin IGV. Los gastos se registran en soles (S/). "Guardar como HTML" descarga una copia de esta herramienta con tu proyecto ya cargado, para abrirla luego sin perder nada. Los datos se calculan en tu navegador y no se comparten con nadie más.</footer>
+    </div>
+
+    <aside class="sidebar" aria-label="Resultado del proyecto">
+      <h2>Resultado del proyecto</h2>
+      <div class="sidebar-sub" id="projLabel">—</div>
+
+      <div class="venta-line">
+        <span class="k">Venta (sin IGV)</span>
+        <span class="v" id="sVenta">S/ 0.00</span>
+      </div>
+      <div class="venta-line" id="sVentaFxRow" hidden style="margin-top:-6px;">
+        <span class="k" id="sVentaFx"></span><span></span>
+      </div>
+
+      <div class="budget" id="budget" aria-hidden="true">
+        <div class="budget-track" id="budgetTrack"></div>
+        <div class="budget-mark" id="budgetMark"></div>
+        <div class="budget-mark-label" id="budgetMarkLabel">Venta</div>
+        <div class="budget-zero">0</div>
+      </div>
+
+      <div class="stat-row">
+        <span class="k"><span class="dot" style="background:var(--cat-labor)"></span>Mano de obra</span>
+        <span class="v" data-sum="labor">S/ 0.00<small data-sum-pct="labor"></small></span>
+      </div>
+      <div class="stat-row">
+        <span class="k"><span class="dot" style="background:var(--cat-materials)"></span>Repuestos / Insumos</span>
+        <span class="v" data-sum="materials">S/ 0.00<small data-sum-pct="materials"></small></span>
+      </div>
+      <div class="stat-row">
+        <span class="k"><span class="dot" style="background:var(--cat-transport)"></span>Transporte / Viáticos</span>
+        <span class="v" data-sum="transport">S/ 0.00<small data-sum-pct="transport"></small></span>
+      </div>
+      <div class="stat-row" style="border-bottom:none;">
+        <span class="k" style="font-weight:700; color:var(--ink);">Total de gastos</span>
+        <span class="v" id="sGastos" style="font-size:1.02rem;">S/ 0.00</span>
+      </div>
+
+      <div class="result">
+        <div class="label">Utilidad del proyecto</div>
+        <div class="price" id="sUtilidad">S/ 0.00</div>
+        <div class="mrg" id="sMargen">Margen real: 0.0%</div>
+        <span class="chip good" id="marginChip"><span class="dot2"></span>Margen saludable</span>
+      </div>
+
+      <div class="actions">
+        <button class="btn ghost" id="resetBtn" type="button">Nuevo proyecto</button>
+        <button class="btn ghost" id="saveBtn" type="button">Guardar como HTML</button>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="copyBtn" type="button">Copiar resumen</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status">Copiado al portapapeles</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- utilidades ---------- */
+  function n(v){ var x = parseFloat(v); return isFinite(x) ? x : 0; }
+  function fmt(v){
+    v = isFinite(v) ? v : 0;
+    return "S/ " + v.toLocaleString("es-PE", { minimumFractionDigits:2, maximumFractionDigits:2 });
+  }
+  function fmtCur(v, moneda){
+    v = isFinite(v) ? v : 0;
+    var s = v.toLocaleString("es-PE", { minimumFractionDigits:2, maximumFractionDigits:2 });
+    return (moneda === "USD" ? "US$ " : "S/ ") + s;
+  }
+  function pct(v){ return (isFinite(v) ? v : 0).toLocaleString("es-PE", { minimumFractionDigits:1, maximumFractionDigits:1 }) + "%"; }
+  function escapeAttr(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+  }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function $(id){ return document.getElementById(id); }
+
+  var todayIso = new Date().toISOString().slice(0,10);
+
+  /* ---------- estado ----------
+     El objeto entre los marcadores lo reemplaza "Guardar como HTML" por el estado vivo,
+     de modo que el archivo guardado abre con el mismo proyecto. */
+  var state = /*__STATE_START__*/{
+    cotizacion: {
+      archivo: "",
+      numero: "COT-2026-0412",
+      cliente: "Corporación Andina de Alimentos SAC",
+      fecha: todayIso,
+      moneda: "PEN",
+      tc: 3.75,
+      subtotal: 1800,
+      lineas: [
+        { desc:"Mantenimiento preventivo de servidores (por equipo)", cant:2, pu:450 },
+        { desc:"UPS 1000VA — suministro e instalación", cant:1, pu:520 },
+        { desc:"Fuente de poder 500W — cambio", cant:1, pu:140 },
+        { desc:"Visita técnica en sitio", cant:2, pu:120 }
+      ]
+    },
+    gastos: {
+      labor: [
+        { desc:"Ricardo Salazar — mantenimiento y diagnóstico", horas:10, tarifa:20 },
+        { desc:"Juan Cruz — instalación en sitio", horas:8, tarifa:18 }
+      ],
+      materials: [
+        { desc:"Fuente de poder 500W", cant:1, costo:85 },
+        { desc:"UPS 1000VA (compra a proveedor)", cant:1, costo:390 },
+        { desc:"Insumos de limpieza y pasta térmica", cant:1, costo:18 }
+      ],
+      transport: [
+        { desc:"Movilidad (taxi / combustible)", monto:80 },
+        { desc:"Viáticos — alimentación", monto:50 }
+      ]
+    }
+  }/*__STATE_END__*/;
+
+  var CATS = [
+    { key:"labor", name:"Mano de obra", color:"var(--cat-labor)" },
+    { key:"materials", name:"Repuestos / Insumos", color:"var(--cat-materials)" },
+    { key:"transport", name:"Transporte / Viáticos", color:"var(--cat-transport)" }
+  ];
+
+  var SECTIONS = {
+    lines: {
+      grid:"minmax(0,2fr) minmax(0,.6fr) minmax(0,.9fr) minmax(0,.9fr) 32px",
+      cols:[
+        { f:"desc", t:"text", l:"Descripción" },
+        { f:"cant", t:"number", step:"1", l:"Cant." },
+        { f:"pu", t:"number", step:"0.01", l:"P. unit." }
+      ],
+      sub:function(i){ return n(i.cant) * n(i.pu); },
+      def:function(){ return { desc:"", cant:1, pu:0 }; }
+    },
+    labor: {
+      grid:"minmax(0,1.7fr) minmax(0,.7fr) minmax(0,.9fr) minmax(0,.9fr) 32px",
+      cols:[
+        { f:"desc", t:"text", l:"Técnico / detalle" },
+        { f:"horas", t:"number", step:"0.5", l:"Horas" },
+        { f:"tarifa", t:"number", step:"0.01", l:"Tarifa/h (S/)" }
+      ],
+      sub:function(i){ return n(i.horas) * n(i.tarifa); },
+      def:function(){ return { desc:"", horas:0, tarifa:0 }; }
+    },
+    materials: {
+      grid:"minmax(0,1.7fr) minmax(0,.7fr) minmax(0,.9fr) minmax(0,.9fr) 32px",
+      cols:[
+        { f:"desc", t:"text", l:"Descripción" },
+        { f:"cant", t:"number", step:"1", l:"Cant." },
+        { f:"costo", t:"number", step:"0.01", l:"Costo unit. (S/)" }
+      ],
+      sub:function(i){ return n(i.cant) * n(i.costo); },
+      def:function(){ return { desc:"", cant:1, costo:0 }; }
+    },
+    transport: {
+      grid:"minmax(0,1.9fr) minmax(0,1fr) 32px",
+      cols:[
+        { f:"desc", t:"text", l:"Concepto" },
+        { f:"monto", t:"number", step:"0.01", l:"Monto (S/)" }
+      ],
+      sub:null,
+      def:function(){ return { desc:"", monto:0 }; }
+    }
+  };
+
+  function getList(key){ return key === "lines" ? state.cotizacion.lineas : state.gastos[key]; }
+  function lineAmount(key, item){
+    var cfg = SECTIONS[key];
+    return cfg.sub ? cfg.sub(item) : n(item.monto);
+  }
+  function listTotal(key){
+    return getList(key).reduce(function(s, it){ return s + lineAmount(key, it); }, 0);
+  }
+  function ventaSoles(){
+    var q = state.cotizacion;
+    return n(q.subtotal) * (q.moneda === "USD" ? n(q.tc) : 1);
+  }
+  function gastosTotal(){
+    return CATS.reduce(function(s, c){ return s + listTotal(c.key); }, 0);
+  }
+
+  /* ---------- filas dinámicas ---------- */
+  function mountHead(key){
+    var cfg = SECTIONS[key];
+    var head = document.querySelector('[data-head="' + key + '"]');
+    if (!head) return;
+    head.style.setProperty("--cols", cfg.grid);
+    var html = "";
+    cfg.cols.forEach(function(c){ html += "<span>" + c.l + "</span>"; });
+    if (cfg.sub) html += '<span class="r">Subtotal</span>';
+    html += "<span></span>";
+    head.innerHTML = html;
+  }
+
+  function buildRow(key, item, idx){
+    var cfg = SECTIONS[key];
+    var row = document.createElement("div");
+    row.className = "row-grid";
+    row.style.setProperty("--cols", cfg.grid);
+    row.dataset.idx = idx;
+    var html = "";
+    cfg.cols.forEach(function(c){
+      var isNum = c.t === "number";
+      html += '<div><span class="col-label">' + c.l + '</span><input type="' + c.t + '"' +
+        (isNum ? ' min="0" step="' + c.step + '" inputmode="decimal"' : "") +
+        ' data-f="' + c.f + '" value="' + escapeAttr(item[c.f]) + '" aria-label="' + c.l + '"></div>';
+    });
+    if (cfg.sub) html += '<div class="subtotal-cell" data-line-subtotal>' + fmtCur(cfg.sub(item), key === "lines" ? state.cotizacion.moneda : "PEN") + "</div>";
+    html += '<button class="remove-btn" type="button" title="Quitar línea" aria-label="Quitar línea" data-remove>×</button>';
+    row.innerHTML = html;
+    return row;
+  }
+
+  function renderRows(key){
+    var container = document.querySelector('[data-rows="' + key + '"]');
+    container.innerHTML = "";
+    getList(key).forEach(function(item, idx){ container.appendChild(buildRow(key, item, idx)); });
+  }
+
+  /* ---------- cálculo y render del resultado ---------- */
+  function syncQuoteTotals(){
+    var q = state.cotizacion;
+    var sub = n(q.subtotal);
+    $("qIgv").value = fmtCur(sub * 0.18, q.moneda);
+    $("qTotal").value = fmtCur(sub * 1.18, q.moneda);
+    $("linesSum").textContent = fmtCur(listTotal("lines"), q.moneda);
+    $("qVentaLabel").textContent = q.moneda === "USD" ? "Venta sin IGV (US$)" : "Venta sin IGV (S/)";
+    $("qTcWrap").hidden = q.moneda !== "USD";
+  }
+
+  function recalc(){
+    syncQuoteTotals();
+    var venta = ventaSoles();
+    var gastos = gastosTotal();
+    var utilidad = venta - gastos;
+    var margen = venta > 0 ? utilidad / venta * 100 : 0;
+
+    CATS.forEach(function(c){
+      var t = listTotal(c.key);
+      var p = venta > 0 ? t / venta * 100 : 0;
+      document.querySelector('[data-subtotal="' + c.key + '"]').textContent = fmt(t);
+      document.querySelector('[data-pct="' + c.key + '"]').textContent = pct(p) + " de la venta";
+      document.querySelector('[data-sum="' + c.key + '"]').firstChild.nodeValue = fmt(t);
+      document.querySelector('[data-sum-pct="' + c.key + '"]').textContent = pct(p) + " de la venta";
+    });
+
+    var q = state.cotizacion;
+    var label = [];
+    if (q.numero) label.push("Cotización " + q.numero);
+    if (q.cliente) label.push(q.cliente);
+    $("projLabel").textContent = label.length ? label.join(" · ") : "Sube una cotización para comenzar";
+
+    $("sVenta").textContent = fmt(venta);
+    var fxRow = $("sVentaFxRow");
+    if (q.moneda === "USD"){
+      fxRow.hidden = false;
+      $("sVentaFx").textContent = fmtCur(n(q.subtotal), "USD") + " × TC " + n(q.tc).toLocaleString("es-PE", { maximumFractionDigits:3 });
+    } else { fxRow.hidden = true; }
+
+    $("sGastos").textContent = fmt(gastos);
+    $("sUtilidad").textContent = fmt(utilidad);
+    $("sUtilidad").classList.toggle("neg", utilidad < 0);
+    $("sMargen").textContent = venta > 0 ? "Margen real: " + pct(margen) + " sobre la venta" : "Define la venta para ver el margen";
+
+    var chip = $("marginChip");
+    chip.classList.remove("good","warn","bad");
+    if (venta <= 0){ chip.classList.add("warn"); chip.innerHTML = '<span class="dot2"></span>Falta la venta'; }
+    else if (utilidad < 0){ chip.classList.add("bad"); chip.innerHTML = '<span class="dot2"></span>Gastos superan la venta'; }
+    else if (margen >= 30){ chip.classList.add("good"); chip.innerHTML = '<span class="dot2"></span>Margen saludable'; }
+    else if (margen >= 15){ chip.classList.add("warn"); chip.innerHTML = '<span class="dot2"></span>Margen ajustado'; }
+    else { chip.classList.add("bad"); chip.innerHTML = '<span class="dot2"></span>Margen bajo'; }
+
+    /* barra de consumo: una sola escala (venta o gastos, lo que sea mayor) */
+    var scale = Math.max(venta, gastos, 0.01);
+    var track = $("budgetTrack");
+    track.innerHTML = "";
+    CATS.forEach(function(c){
+      var seg = document.createElement("span");
+      seg.style.width = (listTotal(c.key) / scale * 100) + "%";
+      seg.style.background = c.color;
+      track.appendChild(seg);
+    });
+    var markPct = venta > 0 ? venta / scale * 100 : 100;
+    var mark = $("budgetMark");
+    var markLabel = $("budgetMarkLabel");
+    mark.style.left = "calc(" + markPct + "% - 1px)";
+    markLabel.textContent = "Venta " + fmt(venta);
+    markLabel.style.left = ""; markLabel.style.right = ""; markLabel.style.transform = "";
+    if (markPct > 62){ markLabel.style.right = (100 - markPct) + "%"; }
+    else { markLabel.style.left = markPct + "%"; }
+    $("budget").style.display = venta > 0 || gastos > 0 ? "" : "none";
+  }
+
+  /* ---------- eventos de filas ---------- */
+  Object.keys(SECTIONS).forEach(function(key){
+    var container = document.querySelector('[data-rows="' + key + '"]');
+
+    container.addEventListener("input", function(e){
+      var field = e.target.dataset.f;
+      if (!field) return;
+      var rowEl = e.target.closest(".row-grid");
+      var idx = parseInt(rowEl.dataset.idx, 10);
+      var item = getList(key)[idx];
+      item[field] = e.target.type === "number" ? n(e.target.value) : e.target.value;
+      var cell = rowEl.querySelector("[data-line-subtotal]");
+      if (cell) cell.textContent = fmtCur(SECTIONS[key].sub(item), key === "lines" ? state.cotizacion.moneda : "PEN");
+      if (key === "lines"){
+        state.cotizacion.subtotal = round2(listTotal("lines"));
+        $("qVenta").value = state.cotizacion.subtotal;
+      }
+      recalc();
+    });
+
+    container.addEventListener("click", function(e){
+      if (!e.target.hasAttribute("data-remove")) return;
+      var idx = parseInt(e.target.closest(".row-grid").dataset.idx, 10);
+      getList(key).splice(idx, 1);
+      if (key === "lines"){
+        state.cotizacion.subtotal = round2(listTotal("lines"));
+        $("qVenta").value = state.cotizacion.subtotal;
+      }
+      renderRows(key);
+      recalc();
+    });
+  });
+
+  document.querySelectorAll("[data-add]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var key = btn.dataset.add;
+      getList(key).push(SECTIONS[key].def());
+      renderRows(key);
+      recalc();
+      var rows = document.querySelector('[data-rows="' + key + '"]').querySelectorAll(".row-grid");
+      var last = rows[rows.length - 1];
+      if (last){ var inp = last.querySelector("input"); if (inp) inp.focus(); }
+    });
+  });
+
+  function round2(v){ return Math.round(v * 100) / 100; }
+
+  /* ---------- campos de la cotización ---------- */
+  function fillQuoteFields(){
+    var q = state.cotizacion;
+    $("qNumero").value = q.numero || "";
+    $("qCliente").value = q.cliente || "";
+    $("qFecha").value = q.fecha || "";
+    $("qMoneda").value = q.moneda || "PEN";
+    $("qTc").value = q.tc || "";
+    $("qVenta").value = q.subtotal || 0;
+  }
+  $("qNumero").addEventListener("input", function(){ state.cotizacion.numero = this.value; recalc(); });
+  $("qCliente").addEventListener("input", function(){ state.cotizacion.cliente = this.value; recalc(); });
+  $("qFecha").addEventListener("input", function(){ state.cotizacion.fecha = this.value; });
+  $("qMoneda").addEventListener("change", function(){
+    state.cotizacion.moneda = this.value;
+    renderRows("lines");
+    recalc();
+  });
+  $("qTc").addEventListener("input", function(){ state.cotizacion.tc = n(this.value); recalc(); });
+  $("qVenta").addEventListener("input", function(){ state.cotizacion.subtotal = n(this.value); recalc(); });
+
+  /* ---------- lectura del PDF ---------- */
+  var sampleNS = null;
+
+  function loadScript(src){
+    return new Promise(function(resolve, reject){
+      var s = document.createElement("script");
+      s.src = src;
+      s.setAttribute("data-lib", "1");
+      s.onload = resolve;
+      s.onerror = function(){ reject(new Error("No se pudo cargar " + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  var pdfReady = null;
+  function loadPdfJs(){
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (!pdfReady){
+      pdfReady = loadScript("pdf.min.js").then(function(){
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js";
+        return window.pdfjsLib;
+      }).catch(function(err){ pdfReady = null; throw err; });
+    }
+    return pdfReady;
+  }
+
+  function extractPdfLines(file){
+    return loadPdfJs().then(function(pdfjs){
+      return file.arrayBuffer().then(function(buf){
+        return pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
+      });
+    }).then(function(doc){
+      var pages = Math.min(doc.numPages, 6);
+      var out = [];
+      var chain = Promise.resolve();
+      for (var p = 1; p <= pages; p++){
+        (function(pn){
+          chain = chain.then(function(){ return doc.getPage(pn); }).then(function(page){
+            return page.getTextContent();
+          }).then(function(tc){
+            var rows = {};
+            tc.items.forEach(function(it){
+              if (!it.str || !it.str.trim()) return;
+              var y = Math.round(it.transform[5] / 3);
+              (rows[y] = rows[y] || []).push({ x: it.transform[4], w: it.width, s: it.str });
+            });
+            Object.keys(rows).map(Number).sort(function(a, b){ return b - a; }).forEach(function(y){
+              var items = rows[y].sort(function(a, b){ return a.x - b.x; });
+              var line = "", prevEnd = null;
+              items.forEach(function(it){
+                if (prevEnd !== null){
+                  var gap = it.x - prevEnd;
+                  line += gap > 10 ? "\t" : (gap > 1 ? " " : "");
+                }
+                line += it.s;
+                prevEnd = it.x + it.w;
+              });
+              out.push(line.trim());
+            });
+            out.push("");
+          });
+        })(p);
+      }
+      return chain.then(function(){ return out; });
+    });
+  }
+
+  function parseNum(s){
+    s = String(s).replace(/[^\d.,-]/g, "");
+    if (!s) return NaN;
+    var lc = s.lastIndexOf(","), ld = s.lastIndexOf(".");
+    if (lc > -1 && ld > -1){
+      s = lc > ld ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+    } else if (lc > -1){
+      var parts = s.split(",");
+      s = (parts.length === 2 && parts[1].length <= 2) ? parts[0] + "." + parts[1] : s.replace(/,/g, "");
+    }
+    return parseFloat(s);
+  }
+
+  function parseHeuristic(lines){
+    var text = lines.join("\n");
+    var res = { numero:"", cliente:"", fecha:"", moneda:"PEN", subtotal:0, igv:0, total:0, lineas:[] };
+
+    var m = text.match(/(?:cotizaci[oó]n|presupuesto|pedido|quotation|order)\s*(?:n[°ºo.]*|#)?\s*:?\s*([A-Z]{0,4}[-\s]?\d{3,}[A-Z0-9-]*)/i);
+    if (m) res.numero = m[1].replace(/\s+/g, "");
+    else { m = text.match(/\b(S\d{4,6}|COT[-\s]?\d+[A-Z0-9-]*)\b/i); if (m) res.numero = m[1]; }
+
+    m = text.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
+    if (m) res.fecha = m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
+    else { m = text.match(/(\d{4})-(\d{2})-(\d{2})/); if (m) res.fecha = m[0]; }
+
+    var usd = (text.match(/US\$|USD/g) || []).length;
+    var pen = (text.match(/S\/|PEN|soles/gi) || []).length;
+    res.moneda = usd > pen ? "USD" : "PEN";
+
+    m = text.match(/(?:cliente|se[ñn]or(?:es)?|raz[oó]n social|customer)\s*[:\-]?\s*([^\n\t]{4,80})/i);
+    if (m) res.cliente = m[1].trim();
+
+    function amountAfter(re){
+      var mm = text.match(re);
+      if (!mm) return 0;
+      var v = parseNum(mm[1]);
+      return isFinite(v) ? v : 0;
+    }
+    res.subtotal = amountAfter(/(?:subtotal|importe sin impuestos|untaxed amount|base imponible|valor de venta|total sin igv)[^\d\n]*([\d][\d.,]*)/i);
+    res.igv = amountAfter(/(?:igv|impuesto)[^\d\n]*([\d][\d.,]*)\s*$/im);
+    var tm = text.match(/^\s*total(?!\s+sin)[^\d\n]*([\d][\d.,]*)\s*$/im);
+    if (tm){ var tv = parseNum(tm[1]); if (isFinite(tv)) res.total = tv; }
+
+    var numTok = /^(?:S\/|US\$|\$)?\s*\d[\d.,]*\s*(?:S\/|US\$|\$|[A-Za-zÁ-ú.]{1,10})?$/i;
+    lines.forEach(function(line){
+      var toks = line.split(/\t| {2,}/).map(function(t){ return t.trim(); }).filter(Boolean);
+      if (toks.length < 4) return;
+      var desc = toks[0];
+      if (numTok.test(desc) || desc.length < 4) return;
+      if (/^(sub\s*total|total|igv|impuesto|importe|descuento|base imponible|cantidad|descripci)/i.test(desc)) return;
+      var nums = toks.slice(1).filter(function(t){ return numTok.test(t); });
+      if (nums.length < 3) return;
+      var last3 = nums.slice(-3).map(parseNum);
+      if (!last3.every(isFinite)) return;
+      var cant = last3[0], pu = last3[1], imp = last3[2];
+      if (cant <= 0 || imp <= 0) return;
+      if (Math.abs(cant * pu - imp) > Math.max(0.5, imp * 0.02)) pu = Math.round(imp / cant * 100) / 100;
+      res.lineas.push({ desc: desc, cant: cant, pu: pu });
+    });
+
+    if (!res.subtotal && res.lineas.length){
+      res.subtotal = round2(res.lineas.reduce(function(s, l){ return s + l.cant * l.pu; }, 0));
+    }
+    return res;
+  }
+
+  function parseWithClaude(lines){
+    var prompt =
+      "Lees cotizaciones comerciales peruanas (generadas por Odoo). Del texto extraído de un PDF, devuelve SOLO un JSON con esta forma exacta:\n" +
+      '{"numero":string,"cliente":string,"fecha":"YYYY-MM-DD" o "","moneda":"PEN" o "USD","subtotal":number,"igv":number,"total":number,"lineas":[{"desc":string,"cant":number,"pu":number}]}\n' +
+      "Reglas: subtotal es la venta SIN IGV; pu es el precio unitario sin IGV (si hay descuento por línea, usa el precio unitario efectivo = importe / cantidad); " +
+      'usa "" o 0 cuando un dato no aparezca; no inventes datos; incluye solo líneas de productos o servicios, no totales ni notas.\n\nTEXTO:\n' +
+      lines.join("\n").slice(0, 12000);
+    return sampleNS.json(prompt, { modelTier: "quick" });
+  }
+
+  function cleanParsed(p, fallback){
+    var out = {
+      numero: String(p && p.numero || fallback.numero || "").trim(),
+      cliente: String(p && p.cliente || fallback.cliente || "").trim(),
+      fecha: /^\d{4}-\d{2}-\d{2}$/.test(p && p.fecha) ? p.fecha : (fallback.fecha || ""),
+      moneda: (p && p.moneda === "USD") ? "USD" : (p && p.moneda === "PEN" ? "PEN" : fallback.moneda),
+      subtotal: n(p && p.subtotal) || n(fallback.subtotal),
+      lineas: []
+    };
+    var src = (p && Array.isArray(p.lineas) && p.lineas.length) ? p.lineas : fallback.lineas;
+    src.forEach(function(l){
+      var cant = n(l.cant), pu = n(l.pu);
+      if (l && l.desc && cant > 0) out.lineas.push({ desc: String(l.desc).trim(), cant: cant, pu: round2(pu) });
+    });
+    if (!out.subtotal && out.lineas.length){
+      out.subtotal = round2(out.lineas.reduce(function(s, l){ return s + l.cant * l.pu; }, 0));
+    }
+    return out;
+  }
+
+  function setStatus(msg, kind){
+    var el = $("dzStatus");
+    el.textContent = msg;
+    el.className = "dz-status" + (kind ? " " + kind : "");
+  }
+
+  function applyQuote(parsed, fileName){
+    var q = state.cotizacion;
+    q.archivo = fileName;
+    if (parsed.numero) q.numero = parsed.numero;
+    if (parsed.cliente) q.cliente = parsed.cliente;
+    if (parsed.fecha) q.fecha = parsed.fecha;
+    q.moneda = parsed.moneda;
+    q.lineas = parsed.lineas;
+    q.subtotal = parsed.subtotal;
+    fillQuoteFields();
+    renderRows("lines");
+    hideExampleNote();
+    recalc();
+  }
+
+  function handleFile(file){
+    if (!file) return;
+    var isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+    if (!isPdf){ setStatus("Ese archivo no es un PDF. Sube la cotización en formato PDF.", "err"); return; }
+    setStatus("Leyendo " + file.name + "…");
+    var lines;
+    extractPdfLines(file).then(function(ls){
+      lines = ls;
+      if (!ls.join("").trim()){
+        throw new Error("sin-texto");
+      }
+      var heur = parseHeuristic(ls);
+      if (!sampleNS) return { parsed: cleanParsed(null, heur), via: "basic" };
+      setStatus("Interpretando la cotización con Claude…");
+      return parseWithClaude(ls).then(function(r){
+        return { parsed: cleanParsed(r, heur), via: "claude" };
+      }).catch(function(){
+        return { parsed: cleanParsed(null, heur), via: "basic" };
+      });
+    }).then(function(r){
+      applyQuote(r.parsed, file.name);
+      var nl = r.parsed.lineas.length;
+      var base = file.name + " — " + nl + (nl === 1 ? " línea" : " líneas") + " leída" + (nl === 1 ? "" : "s");
+      if (!r.parsed.subtotal) setStatus(base + ". No se detectó el total: ingrésalo en \"Venta sin IGV\".", "err");
+      else if (r.via === "claude") setStatus(base + " con Claude. Revisa que los datos coincidan con el PDF.", "ok");
+      else setStatus(base + " con lectura automática básica. Revisa y corrige los datos.", "ok");
+    }).catch(function(err){
+      if (err && err.message === "sin-texto"){
+        setStatus("El PDF no tiene texto seleccionable (parece un escaneo). Ingresa los datos de venta a mano.", "err");
+      } else {
+        setStatus("No se pudo leer el PDF aquí. Ingresa los datos de venta a mano o abre la versión publicada de esta herramienta.", "err");
+      }
+    });
+  }
+
+  $("pickBtn").addEventListener("click", function(){ $("pdfInput").click(); });
+  $("pdfInput").addEventListener("change", function(){
+    handleFile(this.files && this.files[0]);
+    this.value = "";
+  });
+  var dz = $("dropzone");
+  ["dragenter","dragover"].forEach(function(ev){
+    dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add("drag"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove("drag"); });
+  });
+  dz.addEventListener("drop", function(e){
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    handleFile(f);
+  });
+
+  /* ---------- acciones ---------- */
+  function hideExampleNote(){ $("exampleNote").style.display = "none"; }
+  $("dismissNote").addEventListener("click", hideExampleNote);
+
+  function showToast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(function(){ t.classList.remove("show"); }, 2200);
+  }
+
+  $("resetBtn").addEventListener("click", function(){
+    state.cotizacion = { archivo:"", numero:"", cliente:"", fecha:todayIso, moneda:"PEN", tc:3.75, subtotal:0, lineas:[] };
+    state.gastos = { labor:[SECTIONS.labor.def()], materials:[SECTIONS.materials.def()], transport:[SECTIONS.transport.def()] };
+    fillQuoteFields();
+    ["lines","labor","materials","transport"].forEach(renderRows);
+    setStatus("Arrastra el archivo aquí o elige uno desde tu equipo.");
+    hideExampleNote();
+    recalc();
+  });
+
+  $("copyBtn").addEventListener("click", function(){
+    var q = state.cotizacion;
+    var venta = ventaSoles(), gastos = gastosTotal(), utilidad = venta - gastos;
+    var L = [];
+    L.push("CONTROL DIARIO DE PROYECTOS — COSEINCO");
+    L.push("Cotización: " + (q.numero || "—") + (q.fecha ? " (" + q.fecha + ")" : ""));
+    L.push("Cliente: " + (q.cliente || "—"));
+    L.push("");
+    L.push("VENTA");
+    L.push("Venta sin IGV: " + fmtCur(n(q.subtotal), q.moneda) + (q.moneda === "USD" ? " (TC " + n(q.tc) + " → " + fmt(venta) + ")" : ""));
+    L.push("");
+    L.push("GASTOS POR SECCIÓN");
+    CATS.forEach(function(c){
+      var t = listTotal(c.key);
+      L.push(c.name + ": " + fmt(t) + (venta > 0 ? " (" + pct(t / venta * 100) + " de la venta)" : ""));
+      getList(c.key).forEach(function(it){
+        if (!it.desc && !lineAmount(c.key, it)) return;
+        L.push("  - " + (it.desc || "sin detalle") + ": " + fmt(lineAmount(c.key, it)));
+      });
+    });
+    L.push("");
+    L.push("RESULTADO");
+    L.push("Total de gastos: " + fmt(gastos));
+    L.push("Utilidad: " + fmt(utilidad));
+    L.push("Margen real: " + (venta > 0 ? pct(utilidad / venta * 100) : "—"));
+    var text = L.join("\n");
+
+    function fallbackCopy(){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast("Resumen copiado"); }
+      catch(e){ showToast("No se pudo copiar"); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ showToast("Resumen copiado"); }).catch(fallbackCopy);
+    } else { fallbackCopy(); }
+  });
+
+  /* ---------- Guardar como HTML (capacidad downloads) ---------- */
+  var downloadsNS = null;
+  var saveBtn = $("saveBtn");
+  function disableSave(title){
+    saveBtn.disabled = true;
+    saveBtn.title = title || "Guardado no disponible en esta vista";
+  }
+  if (window.claude && typeof window.claude.use === "function"){
+    window.claude.use("downloads").then(function(ns){
+      downloadsNS = ns;
+      if (!ns) disableSave();
+    }).catch(function(){ disableSave(); });
+    window.claude.use("sample").then(function(ns){ sampleNS = ns; }).catch(function(){ sampleNS = null; });
+  } else {
+    disableSave("Guardado disponible solo desde la página publicada");
+  }
+
+  function slugify(s){
+    return (s || "proyecto").toString().trim().toLowerCase()
+      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "proyecto";
+  }
+
+  function buildSavedHtml(){
+    var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+    var a = "/*__STATE_START__*/", b = "/*__STATE_END__*/";
+    var i = html.indexOf(a), j = html.indexOf(b);
+    if (i !== -1 && j !== -1){
+      i += a.length;
+      var json = JSON.stringify(state).replace(/<\/script/gi, "<\\/script");
+      html = html.slice(0, i) + json + html.slice(j);
+    }
+    html = html.replace(/<script[^>]*data-lib="1"[^>]*><\/script>/g, "");
+    html = html.replace('<div class="example-note" id="exampleNote">', '<div class="example-note" id="exampleNote" style="display:none">');
+    return html;
+  }
+
+  saveBtn.addEventListener("click", function(){
+    if (!downloadsNS){ showToast("Guardado no disponible aquí"); return; }
+    var q = state.cotizacion;
+    var filename = "control-diario-" + slugify(q.numero || q.cliente) + ".html";
+    downloadsNS.save({ filename: filename, data: buildSavedHtml() }).then(function(res){
+      showToast(res.status === "saved" ? "Proyecto guardado" : "Proyecto enviado");
+    }).catch(function(err){
+      if (err && err.code === "declined") return;
+      showToast("No se pudo guardar el archivo");
+    });
+  });
+
+  /* ---------- inicio ---------- */
+  Object.keys(SECTIONS).forEach(mountHead);
+  fillQuoteFields();
+  ["lines","labor","materials","transport"].forEach(renderRows);
+  if (state.cotizacion.archivo) setStatus("Cotización cargada desde " + state.cotizacion.archivo + ".", "ok");
+  recalc();
+})();
+</script>
+
+</body></html>
