@@ -919,10 +919,19 @@
   function loadPdfJs(){
     if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
     if (!pdfReady){
+      /* Se cargan el lector y su motor como scripts del mismo sitio: así el PDF se procesa en la
+         propia página, sin crear un Worker (que algunas redes o políticas de seguridad bloquean). */
       pdfReady = loadScript("pdf.min.js").then(function(){
+        return loadScript("pdf.worker.min.js");
+      }).then(function(){
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js";
         return window.pdfjsLib;
-      }).catch(function(err){ pdfReady = null; throw err; });
+      }).catch(function(err){
+        pdfReady = null;
+        var e = new Error(err && err.message || "carga");
+        e.stage = "carga";
+        throw e;
+      });
     }
     return pdfReady;
   }
@@ -1096,10 +1105,12 @@
       if (!ls.join("").trim()){
         throw new Error("sin-texto");
       }
-      var heur = parseHeuristic(ls);
-      if (!sampleNS) return { parsed: cleanParsed(null, heur), via: "basic" };
+      var heur;
+      try { heur = parseHeuristic(ls); }
+      catch(e){ heur = { numero:"", cliente:"", fecha:"", moneda:"PEN", subtotal:0, lineas:[] }; }
+      if (!sampleNS || typeof sampleNS.json !== "function") return { parsed: cleanParsed(null, heur), via: "basic" };
       setStatus("Interpretando la cotización con Claude…");
-      return parseWithClaude(ls).then(function(r){
+      return Promise.resolve().then(function(){ return parseWithClaude(ls); }).then(function(r){
         return { parsed: cleanParsed(r, heur), via: "claude" };
       }).catch(function(){
         return { parsed: cleanParsed(null, heur), via: "basic" };
@@ -1112,10 +1123,19 @@
       else if (r.via === "claude") setStatus(base + " con Claude. Revisa que los datos coincidan con el PDF.", "ok");
       else setStatus(base + " con lectura automática básica. Revisa y corrige los datos.", "ok");
     }).catch(function(err){
-      if (err && err.message === "sin-texto"){
+      var name = err && err.name || "", msg = err && err.message || String(err);
+      var detail = (name && name !== "Error" ? name + ": " : "") + msg;
+      detail = detail.length > 140 ? detail.slice(0, 140) + "…" : detail;
+      if (msg === "sin-texto"){
         setStatus("El PDF no tiene texto seleccionable (parece un escaneo). Ingresa los datos de venta a mano.", "err");
+      } else if (name === "PasswordException"){
+        setStatus("El PDF está protegido con contraseña. Quítale la clave y vuelve a subirlo, o ingresa los datos a mano.", "err");
+      } else if (name === "InvalidPDFException"){
+        setStatus("El archivo no es un PDF válido o está dañado. Prueba exportándolo de nuevo, o ingresa los datos a mano.", "err");
+      } else if (err && err.stage === "carga"){
+        setStatus("No se pudo cargar el lector de PDF (" + detail + "). Puede ser un bloqueo de red de la empresa: ingresa los datos de venta a mano.", "err");
       } else {
-        setStatus("No se pudo leer el PDF aquí. Ingresa los datos de venta a mano o abre la versión publicada de esta herramienta.", "err");
+        setStatus("No se pudo leer este PDF (" + detail + "). Ingresa los datos de venta a mano.", "err");
       }
     });
   }
