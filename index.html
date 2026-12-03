@@ -489,41 +489,7 @@
             <label for="qTc">Tipo de cambio (S/ por US$)</label>
             <input id="qTc" type="number" min="0" step="0.001" inputmode="decimal">
           </div>
-          <div class="field span4">
-            <label for="qDireccion">Dirección del cliente</label>
-            <input id="qDireccion" type="text" placeholder="Dirección que figura en la cotización">
-          </div>
-          <div class="field span4">
-            <label for="qAsunto">Alcance de la propuesta (texto de la carta)</label>
-            <textarea id="qAsunto" rows="3" placeholder="Texto introductorio de la cotización"></textarea>
-          </div>
-        </div>
-
-        <details class="quote-lines" id="quoteCond">
-          <summary><span>Condiciones comerciales</span></summary>
-          <div class="quote-grid" style="margin-top:8px;">
-            <div class="field span4">
-              <label for="cAcept">Aceptación del presupuesto</label>
-              <textarea id="cAcept" rows="2"></textarea>
-            </div>
-            <div class="field">
-              <label for="cPago">Forma de pago</label>
-              <input id="cPago" type="text">
-            </div>
-            <div class="field">
-              <label for="cEntrega">Tiempo de entrega</label>
-              <input id="cEntrega" type="text">
-            </div>
-            <div class="field">
-              <label for="cGarantia">Garantía</label>
-              <input id="cGarantia" type="text">
-            </div>
-            <div class="field">
-              <label for="cValidez">Validez de la cotización</label>
-              <input id="cValidez" type="text">
-            </div>
-          </div>
-        </details>
+                  </div>
 
         <details class="quote-lines" id="quoteLines" open>
           <summary><span>Detalle de la cotización</span><span class="sum-v" id="linesSum">—</span></summary>
@@ -991,20 +957,9 @@
     $("qRuc").value = q.ruc || "";
     $("qContacto").value = q.contacto || "";
     $("qComercial").value = q.comercial || "";
-    $("qDireccion").value = q.direccion || "";
-    $("qAsunto").value = q.asunto || "";
-    $("cAcept").value = q.cond.aceptacion || "";
-    $("cPago").value = q.cond.pago || "";
-    $("cEntrega").value = q.cond.entrega || "";
-    $("cGarantia").value = q.cond.garantia || "";
-    $("cValidez").value = q.cond.validez || "";
-    autosize($("qAsunto")); autosize($("cAcept"));
   }
-  [["qRuc","ruc"],["qContacto","contacto"],["qComercial","comercial"],["qDireccion","direccion"],["qAsunto","asunto"]].forEach(function(p){
+  [["qRuc","ruc"],["qContacto","contacto"],["qComercial","comercial"]].forEach(function(p){
     $(p[0]).addEventListener("input", function(){ state.cotizacion[p[1]] = this.value; if (this.tagName === "TEXTAREA") autosize(this); });
-  });
-  [["cAcept","aceptacion"],["cPago","pago"],["cEntrega","entrega"],["cGarantia","garantia"],["cValidez","validez"]].forEach(function(p){
-    $(p[0]).addEventListener("input", function(){ state.cotizacion.cond[p[1]] = this.value; if (this.tagName === "TEXTAREA") autosize(this); });
   });
   document.querySelectorAll("details.quote-lines").forEach(function(d){
     d.addEventListener("toggle", function(){ if (d.open) d.querySelectorAll("textarea").forEach(autosize); });
