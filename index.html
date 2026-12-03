@@ -152,7 +152,21 @@
     width:100%;
     min-width:0;
   }
-  input:focus, select:focus, button:focus-visible, summary:focus-visible{
+  textarea{
+    font-family:inherit;
+    font-size:.88rem;
+    line-height:1.4;
+    color:var(--ink);
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:8px 10px;
+    width:100%;
+    min-width:0;
+    min-height:64px;
+    resize:vertical;
+  }
+  input:focus, select:focus, textarea:focus, button:focus-visible, summary:focus-visible{
     outline:2px solid var(--accent);
     outline-offset:1px;
     border-color:var(--accent);
@@ -210,6 +224,10 @@
   @media (max-width:760px){ .quote-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media (max-width:420px){ .quote-grid{ grid-template-columns:1fr; } }
   .quote-grid .span2{ grid-column:span 2; }
+  .quote-grid .span4{ grid-column:1 / -1; }
+  .row-grid.top{ align-items:start; }
+  .row-grid.top .remove-btn{ align-self:start; margin-top:2px; }
+  @media (max-width:639px){ .row-grid.top .remove-btn{ align-self:end; } }
   details.quote-lines{ margin-top:14px; border-top:1px solid var(--line); padding-top:6px; }
   details.quote-lines summary{
     cursor:pointer; font-size:.84rem; font-weight:600; color:var(--ink-soft);
@@ -442,11 +460,57 @@
               <option value="USD">Dólares (US$)</option>
             </select>
           </div>
+          <div class="field">
+            <label for="qRuc">RUC del cliente</label>
+            <input id="qRuc" type="text" inputmode="numeric" placeholder="Ej. 20112844423">
+          </div>
+          <div class="field">
+            <label for="qContacto">Contacto (atención)</label>
+            <input id="qContacto" type="text" placeholder="Ej. Juan Benavides">
+          </div>
+          <div class="field">
+            <label for="qComercial">Comercial</label>
+            <input id="qComercial" type="text" placeholder="Ej. Katty Crovetto">
+          </div>
           <div class="field" id="qTcWrap" hidden>
             <label for="qTc">Tipo de cambio (S/ por US$)</label>
             <input id="qTc" type="number" min="0" step="0.001" inputmode="decimal">
           </div>
+          <div class="field span4">
+            <label for="qDireccion">Dirección del cliente</label>
+            <input id="qDireccion" type="text" placeholder="Dirección que figura en la cotización">
+          </div>
+          <div class="field span4">
+            <label for="qAsunto">Alcance de la propuesta (texto de la carta)</label>
+            <textarea id="qAsunto" rows="3" placeholder="Texto introductorio de la cotización"></textarea>
+          </div>
         </div>
+
+        <details class="quote-lines" id="quoteCond">
+          <summary><span>Condiciones comerciales</span></summary>
+          <div class="quote-grid" style="margin-top:8px;">
+            <div class="field span4">
+              <label for="cAcept">Aceptación del presupuesto</label>
+              <textarea id="cAcept" rows="2"></textarea>
+            </div>
+            <div class="field">
+              <label for="cPago">Forma de pago</label>
+              <input id="cPago" type="text">
+            </div>
+            <div class="field">
+              <label for="cEntrega">Tiempo de entrega</label>
+              <input id="cEntrega" type="text">
+            </div>
+            <div class="field">
+              <label for="cGarantia">Garantía</label>
+              <input id="cGarantia" type="text">
+            </div>
+            <div class="field">
+              <label for="cValidez">Validez de la cotización</label>
+              <input id="cValidez" type="text">
+            </div>
+          </div>
+        </details>
 
         <details class="quote-lines" id="quoteLines" open>
           <summary><span>Detalle de la cotización</span><span class="sum-v" id="linesSum">—</span></summary>
@@ -630,6 +694,12 @@
       archivo: "",
       numero: "COT-2026-0412",
       cliente: "Corporación Andina de Alimentos SAC",
+      ruc: "",
+      direccion: "",
+      contacto: "",
+      comercial: "",
+      asunto: "Propuesta técnico-económica por el mantenimiento preventivo de equipos de cómputo en sitio.",
+      cond: { aceptacion:"", pago:"FACTURA A 30 DÍAS", entrega:"DISPONIBILIDAD INMEDIATA", garantia:"03 MESES", validez:"15 DÍAS HÁBILES" },
       fecha: todayIso,
       moneda: "PEN",
       tc: 3.75,
@@ -658,6 +728,12 @@
     }
   }/*__STATE_END__*/;
 
+  /* compatibilidad con proyectos guardados antes de que existieran los campos nuevos */
+  ["ruc","direccion","contacto","comercial","asunto"].forEach(function(k){
+    if (typeof state.cotizacion[k] !== "string") state.cotizacion[k] = "";
+  });
+  state.cotizacion.cond = Object.assign({ aceptacion:"", pago:"", entrega:"", garantia:"", validez:"" }, state.cotizacion.cond || {});
+
   var CATS = [
     { key:"labor", name:"Mano de obra", color:"var(--cat-labor)" },
     { key:"materials", name:"Repuestos / Insumos", color:"var(--cat-materials)" },
@@ -666,9 +742,10 @@
 
   var SECTIONS = {
     lines: {
+      top:true,
       grid:"minmax(0,2fr) minmax(0,.6fr) minmax(0,.9fr) minmax(0,.9fr) 32px",
       cols:[
-        { f:"desc", t:"text", l:"Descripción" },
+        { f:"desc", t:"textarea", l:"Descripción" },
         { f:"cant", t:"number", step:"1", l:"Cant." },
         { f:"pu", t:"number", step:"0.01", l:"P. unit." }
       ],
@@ -738,12 +815,17 @@
   function buildRow(key, item, idx){
     var cfg = SECTIONS[key];
     var row = document.createElement("div");
-    row.className = "row-grid";
+    row.className = "row-grid" + (cfg.top ? " top" : "");
     row.style.setProperty("--cols", cfg.grid);
     row.dataset.idx = idx;
     var html = "";
     cfg.cols.forEach(function(c){
       var isNum = c.t === "number";
+      if (c.t === "textarea"){
+        html += '<div><span class="col-label">' + c.l + '</span><textarea rows="3" data-f="' + c.f +
+          '" aria-label="' + c.l + '">' + escapeAttr(item[c.f]) + '</textarea></div>';
+        return;
+      }
       html += '<div><span class="col-label">' + c.l + '</span><input type="' + c.t + '"' +
         (isNum ? ' min="0" step="' + c.step + '" inputmode="decimal"' : "") +
         ' data-f="' + c.f + '" value="' + escapeAttr(item[c.f]) + '" aria-label="' + c.l + '"></div>';
@@ -758,6 +840,12 @@
     var container = document.querySelector('[data-rows="' + key + '"]');
     container.innerHTML = "";
     getList(key).forEach(function(item, idx){ container.appendChild(buildRow(key, item, idx)); });
+    container.querySelectorAll("textarea").forEach(autosize);
+  }
+  function autosize(el){
+    if (!el.scrollHeight) return;
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight + 2, 260) + "px";
   }
 
   /* ---------- cálculo y render del resultado ---------- */
@@ -845,6 +933,7 @@
       var idx = parseInt(rowEl.dataset.idx, 10);
       var item = getList(key)[idx];
       item[field] = e.target.type === "number" ? n(e.target.value) : e.target.value;
+      if (e.target.tagName === "TEXTAREA") autosize(e.target);
       var cell = rowEl.querySelector("[data-line-subtotal]");
       if (cell) cell.textContent = fmtCur(SECTIONS[key].sub(item), key === "lines" ? state.cotizacion.moneda : "PEN");
       if (key === "lines"){
@@ -890,7 +979,27 @@
     $("qMoneda").value = q.moneda || "PEN";
     $("qTc").value = q.tc || "";
     $("qVenta").value = q.subtotal || 0;
+    $("qRuc").value = q.ruc || "";
+    $("qContacto").value = q.contacto || "";
+    $("qComercial").value = q.comercial || "";
+    $("qDireccion").value = q.direccion || "";
+    $("qAsunto").value = q.asunto || "";
+    $("cAcept").value = q.cond.aceptacion || "";
+    $("cPago").value = q.cond.pago || "";
+    $("cEntrega").value = q.cond.entrega || "";
+    $("cGarantia").value = q.cond.garantia || "";
+    $("cValidez").value = q.cond.validez || "";
+    autosize($("qAsunto")); autosize($("cAcept"));
   }
+  [["qRuc","ruc"],["qContacto","contacto"],["qComercial","comercial"],["qDireccion","direccion"],["qAsunto","asunto"]].forEach(function(p){
+    $(p[0]).addEventListener("input", function(){ state.cotizacion[p[1]] = this.value; if (this.tagName === "TEXTAREA") autosize(this); });
+  });
+  [["cAcept","aceptacion"],["cPago","pago"],["cEntrega","entrega"],["cGarantia","garantia"],["cValidez","validez"]].forEach(function(p){
+    $(p[0]).addEventListener("input", function(){ state.cotizacion.cond[p[1]] = this.value; if (this.tagName === "TEXTAREA") autosize(this); });
+  });
+  document.querySelectorAll("details.quote-lines").forEach(function(d){
+    d.addEventListener("toggle", function(){ if (d.open) d.querySelectorAll("textarea").forEach(autosize); });
+  });
   $("qNumero").addEventListener("input", function(){ state.cotizacion.numero = this.value; recalc(); });
   $("qCliente").addEventListener("input", function(){ state.cotizacion.cliente = this.value; recalc(); });
   $("qFecha").addEventListener("input", function(){ state.cotizacion.fecha = this.value; });
@@ -936,45 +1045,304 @@
     return pdfReady;
   }
 
-  function extractPdfLines(file){
+  /* Extrae cada fragmento de texto con su posición (x, y) para poder leer tablas por columnas. */
+  function extractPdf(file){
     return loadPdfJs().then(function(pdfjs){
       return file.arrayBuffer().then(function(buf){
         return pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
       });
     }).then(function(doc){
-      var pages = Math.min(doc.numPages, 6);
-      var out = [];
-      var chain = Promise.resolve();
-      for (var p = 1; p <= pages; p++){
+      var pages = [], chain = Promise.resolve(), total = Math.min(doc.numPages, 8);
+      for (var p = 1; p <= total; p++){
         (function(pn){
           chain = chain.then(function(){ return doc.getPage(pn); }).then(function(page){
-            return page.getTextContent();
-          }).then(function(tc){
-            var rows = {};
-            tc.items.forEach(function(it){
-              if (!it.str || !it.str.trim()) return;
-              var y = Math.round(it.transform[5] / 3);
-              (rows[y] = rows[y] || []).push({ x: it.transform[4], w: it.width, s: it.str });
-            });
-            Object.keys(rows).map(Number).sort(function(a, b){ return b - a; }).forEach(function(y){
-              var items = rows[y].sort(function(a, b){ return a.x - b.x; });
-              var line = "", prevEnd = null;
-              items.forEach(function(it){
-                if (prevEnd !== null){
-                  var gap = it.x - prevEnd;
-                  line += gap > 10 ? "\t" : (gap > 1 ? " " : "");
-                }
-                line += it.s;
-                prevEnd = it.x + it.w;
+            var vp = page.getViewport({ scale: 1 });
+            return page.getTextContent().then(function(tc){
+              var items = [];
+              tc.items.forEach(function(it){
+                if (it.str && it.str.trim()) items.push({ x: it.transform[4], y: it.transform[5], w: it.width, s: it.str });
               });
-              out.push(line.trim());
+              pages.push({ n: pn, w: vp.width, h: vp.height, items: items });
             });
-            out.push("");
           });
         })(p);
       }
-      return chain.then(function(){ return out; });
+      return chain.then(function(){ return pages; });
     });
+  }
+
+  /* Une fragmentos de una misma línea: sin hueco = pegados, hueco chico = espacio, hueco grande = tabulación. */
+  function joinItems(items){
+    var s = "", pe = null;
+    items.forEach(function(it){
+      if (pe !== null){
+        var gap = it.x - pe;
+        s += gap > 12 ? "\t" : (gap > 1.2 ? " " : "");
+      }
+      s += it.s;
+      pe = it.x + it.w;
+    });
+    return s.replace(/ {2,}/g, " ").trim();
+  }
+  function rowsOf(items){
+    var sorted = items.slice().sort(function(a, b){ return (b.y - a.y) || (a.x - b.x); });
+    var rows = [];
+    sorted.forEach(function(it){
+      var r = rows[rows.length - 1];
+      if (r && Math.abs(r.y - it.y) <= 1.6) r.items.push(it);
+      else rows.push({ y: it.y, items: [it] });
+    });
+    rows.forEach(function(r){
+      r.items.sort(function(a, b){ return a.x - b.x; });
+      r.text = joinItems(r.items);
+      r.x = r.items[0].x;
+    });
+    return rows;
+  }
+  function plain(s){ return String(s == null ? "" : s).replace(/[\t\r\n]+/g, " ").replace(/\s{2,}/g, " ").trim(); }
+  function numFrom(text){
+    var m = String(text).match(/(\d[\d.,]*)\s*$/);
+    return m ? parseNum(m[1]) : NaN;
+  }
+  var MESES = { enero:1, febrero:2, marzo:3, abril:4, mayo:5, junio:6, julio:7, agosto:8, setiembre:9, septiembre:9, octubre:10, noviembre:11, diciembre:12 };
+  function isoDate(d, m, y){
+    d = +d; m = +m; y = +y;
+    if (!(d >= 1 && d <= 31 && m >= 1 && m <= 12 && y >= 2000)) return "";
+    return y + "-" + ("0" + m).slice(-2) + "-" + ("0" + d).slice(-2);
+  }
+  /* Una línea que empieza en minúscula continúa a la anterior (es un renglón cortado por el ancho de la columna). */
+  function mergeWrapped(lines){
+    var out = [];
+    lines.forEach(function(t){
+      t = plain(t);
+      if (!t) return;
+      if (out.length && /^[a-záéíóúñ,;.)]/.test(t)) out[out.length - 1] += (/^[,;.)]/.test(t) ? "" : " ") + t;
+      else out.push(t);
+    });
+    return out;
+  }
+
+  function emptyParsed(){
+    return { numero:"", cliente:"", fecha:"", ruc:"", direccion:"", contacto:"", comercial:"", asunto:"", moneda:"PEN",
+      subtotal:0, igv:0, total:0, lineas:[], cond:{ aceptacion:"", pago:"", entrega:"", garantia:"", validez:"" } };
+  }
+
+  /* Lectura por posiciones del formato de cotización de COSEINCO (y de Odoo en general). */
+  function parseStructured(pages){
+    var res = emptyParsed();
+    if (!pages.length) return res;
+    var rowsByPage = pages.map(function(pg){ return rowsOf(pg.items); });
+    var p1 = pages[0], rows1 = rowsByPage[0], W = p1.w;
+    var r, i, m;
+
+    /* N° de cotización: texto del título ("PRESUPUESTO TCK-3958", "Cotización S06616", ...) */
+    var titleRe = /(?:pre\w{0,3}puesto|cotizaci[oó]n|pedido|quotation|order)\s*(?:n[°º.]*|#)?\s*:?\s*([A-Z]{0,5}-?\d[A-Z0-9-]*)/i;
+    for (var pi = 0; pi < Math.min(2, rowsByPage.length) && !res.numero; pi++){
+      for (i = 0; i < rowsByPage[pi].length; i++){
+        m = titleRe.exec(rowsByPage[pi][i].text);
+        if (m){ res.numero = m[1]; break; }
+      }
+    }
+
+    /* Fecha: primero dd/mm/aaaa, si no "21 de Octubre del 2026" */
+    var dre = /(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/;
+    for (i = 0; i < rows1.length && !res.fecha; i++){
+      m = dre.exec(rows1[i].text);
+      if (m) res.fecha = isoDate(m[1], m[2], m[3]);
+    }
+    var sre = /(\d{1,2})\s+de\s+([a-záéíóúñ]+)\s+(?:del?\s+)?(\d{4})/i;
+    for (i = 0; i < rows1.length && !res.fecha; i++){
+      m = sre.exec(rows1[i].text);
+      if (m && MESES[m[2].toLowerCase()]) res.fecha = isoDate(m[1], MESES[m[2].toLowerCase()], m[3]);
+    }
+
+    /* Tabla: se busca el encabezado "Descripción" + "Cantidad" */
+    var tbl = null;
+    for (var ti = 0; ti < pages.length && !tbl; ti++){
+      var its0 = pages[ti].items;
+      var hd0 = its0.filter(function(it){ return /^descripci[oó]n$/i.test(it.s.trim()); })[0];
+      var hq0 = its0.filter(function(it){ return /^cant(idad|\.)?$/i.test(it.s.trim()); })[0];
+      if (hd0 && hq0) tbl = { pi: ti, hd: hd0, hq: hq0 };
+    }
+    var hdY = tbl ? tbl.hd.y : 0;
+
+    /* Cliente: bloque de la derecha, entre la fecha/lugar y el RUC ("Tax ID") */
+    var rightItems = p1.items.filter(function(it){ return it.x > W * 0.45 && (!hdY || it.y > hdY); });
+    var rightRows = rowsOf(rightItems);
+    var addrRe = /^(av\.?|avenida|jr\.?|jir[oó]n|calle|ca\.|psje\.?|pasaje|urb\.?|mz\.?|carretera|km\.?|plaza|prolong\w*|alameda|malec[oó]n)\b/i;
+    var started = false, inAddr = false, nameLines = [], addrLines = [], guard = 0;
+    for (i = 0; i < rightRows.length && guard < 12; i++){
+      var t = rightRows[i].text;
+      if (!started && (/la victoria|lima,\s*\d|\d{1,2}\s+de\s+[a-záéíóúñ]+\s+(?:del?\s+)?\d{4}/i.test(t))) continue;
+      if (/^(comercial|vendedor|fecha de|fecha del)/i.test(t)) break;
+      var rm = t.match(/(?:tax\s*id|ruc)\s*:?\s*(\d{8,11})/i);
+      if (rm){ res.ruc = rm[1]; break; }
+      started = true; guard++;
+      if (!inAddr && addrRe.test(t)) inAddr = true;
+      (inAddr ? addrLines : nameLines).push(plain(t));
+    }
+    res.cliente = plain(nameLines.join(" "));
+    res.direccion = plain(addrLines.join(", ")).replace(/\s+,/g, ",").replace(/,\s*,/g, ",");
+
+    /* Contacto ("Estimado Sr. Juan Benavides:") */
+    var estRow = null;
+    for (i = 0; i < rows1.length; i++){ if (/^estimad[oa]s?\b/i.test(rows1[i].text)){ estRow = rows1[i]; break; } }
+    if (estRow){
+      m = estRow.text.match(/^estimad[oa]s?\s+(?:(?:sr|sra|srta|se[ñn]or(?:a|es|ita)?|ing|dr|dra|lic|arq|mg)\.?\s+)?([^:]+?)\s*:?\s*$/i);
+      if (m) res.contacto = plain(m[1]);
+    }
+
+    /* Comercial: valor a la derecha de la etiqueta o justo debajo */
+    var lab = null;
+    for (i = 0; i < p1.items.length; i++){
+      if (/^(comercial|vendedor|ejecutivo comercial|asesor)\s*:?$/i.test(p1.items[i].s.trim())){ lab = p1.items[i]; break; }
+    }
+    if (lab){
+      var same = p1.items.filter(function(it){ return it !== lab && Math.abs(it.y - lab.y) <= 2 && it.x > lab.x + lab.w - 1; });
+      if (same.length){ res.comercial = plain(joinItems(same.sort(function(a, b){ return a.x - b.x; }))); }
+      else {
+        var below = p1.items.filter(function(it){ return Math.abs(it.x - lab.x) <= 8 && lab.y - it.y > 4 && lab.y - it.y <= 26; })
+                            .sort(function(a, b){ return b.y - a.y; });
+        if (below.length){
+          var by = below[0].y;
+          res.comercial = plain(joinItems(below.filter(function(it){ return Math.abs(it.y - by) <= 1.6; }).sort(function(a, b){ return a.x - b.x; })));
+        }
+      }
+    }
+
+    /* Alcance: párrafo entre "Estimado…" y los datos (fecha de presupuesto / comercial) */
+    if (estRow){
+      var meta = rows1.filter(function(rw){ return /^(fecha de|fecha del|comercial|vendedor)/i.test(rw.text) && rw.y < estRow.y; });
+      var stopY = meta.length ? Math.max.apply(null, meta.map(function(rw){ return rw.y; })) : (hdY ? hdY + 30 : 0);
+      var para = rows1.filter(function(rw){ return rw.y < estRow.y - 4 && rw.y > stopY + 4 && rw.x < W * 0.4; })
+                      .map(function(rw){ return rw.text; });
+      res.asunto = plain(para.join(" "));
+    }
+
+    /* Filas de la tabla */
+    if (tbl){
+      var its = pages[tbl.pi].items, hd = tbl.hd, hq = tbl.hq;
+      var band = its.filter(function(it){ return it.y <= hd.y + 26 && it.y >= hd.y - 3 && it.x >= hq.x - 30; })
+                    .sort(function(a, b){ return (a.x + a.w / 2) - (b.x + b.w / 2); });
+      var cols = [];
+      band.forEach(function(it){
+        var c = it.x + it.w / 2, last = cols[cols.length - 1];
+        if (last && Math.abs(last.c - c) <= 16){
+          last.items.push(it);
+          last.c = (last.c * (last.items.length - 1) + c) / last.items.length;
+        } else cols.push({ c: c, items: [it] });
+      });
+      cols.forEach(function(c){ c.t = c.items.map(function(it){ return it.s; }).join(" ").toLowerCase(); });
+      var qi = -1;
+      cols.forEach(function(c, k){ if (qi < 0 && /cant/.test(c.t)) qi = k; });
+      if (qi >= 0){
+        var rest = cols.slice(qi + 1), colPu = null, colTot = null;
+        rest.forEach(function(c){
+          if (!colTot && /total|importe|amount/.test(c.t)) colTot = c;
+          else if (!colPu && /precio|unit|p\.\s*u/.test(c.t)) colPu = c;
+        });
+        if (!colPu && !colTot && rest.length){ colPu = rest.length > 1 ? rest[0] : null; colTot = rest[rest.length - 1]; }
+        var targets = [{ k:"qty", c: cols[qi].c }];
+        if (colPu) targets.push({ k:"pu", c: colPu.c });
+        if (colTot) targets.push({ k:"tot", c: colTot.c });
+        rest.forEach(function(c){ if (c !== colPu && c !== colTot) targets.push({ k:"x", c: c.c }); });
+
+        var descLimit = hq.x - 8;
+        var totLabels = its.filter(function(it){ return it.y < hd.y - 20 && /^(sub\s*total|igv|impuestos?|total|importe sin impuestos|base imponible)$/i.test(it.s.trim()); });
+        var bottom = totLabels.length ? Math.max.apply(null, totLabels.map(function(l){ return l.y; })) + 6 : 0;
+
+        var cand = its.filter(function(it){ return it.x >= descLimit && it.y < hd.y - 3 && it.y > bottom; });
+        var cellMap = {};
+        cand.forEach(function(it){
+          var c = it.x + it.w / 2, best = null, bd = 1e9;
+          targets.forEach(function(tg){ var d = Math.abs(tg.c - c); if (d < bd){ bd = d; best = tg; } });
+          if (best) (cellMap[best.k] = cellMap[best.k] || []).push(it);
+        });
+        var cellsOf = function(k){
+          return rowsOf(cellMap[k] || []).map(function(rw){ return { y: rw.y, t: plain(rw.text) }; });
+        };
+        var qtyCells = cellsOf("qty").filter(function(c){ return /^\d+(?:[.,]\d+)?$/.test(c.t.replace(/\s+/g, "")); });
+        var puCells = cellsOf("pu").filter(function(c){ return /\d/.test(c.t); });
+        var totCells = cellsOf("tot").filter(function(c){ return /\d/.test(c.t); });
+        var usedPu = {}, usedTot = {};
+        var nearest = function(cells, y, used){
+          var bi = -1, bd = 9.5;
+          cells.forEach(function(c, k){ var d = Math.abs(c.y - y); if (!used[k] && d < bd){ bd = d; bi = k; } });
+          if (bi >= 0) used[bi] = true;
+          return bi >= 0 ? cells[bi] : null;
+        };
+
+        var descRows = rowsOf(its.filter(function(it){ return it.x < descLimit && it.y < hd.y - 3 && it.y > bottom; }));
+        qtyCells.forEach(function(qc, k){
+          var upper = qc.y + 7;
+          var lower = (k + 1 < qtyCells.length) ? qtyCells[k + 1].y + 7 : bottom;
+          var lines = descRows.filter(function(rw){ return rw.y <= upper && rw.y > lower; }).map(function(rw){ return rw.text; });
+          var puC = nearest(puCells, qc.y, usedPu), totC = nearest(totCells, qc.y, usedTot);
+          var cant = parseNum(qc.t);
+          var pu = puC ? numFrom(puC.t) : NaN, imp = totC ? numFrom(totC.t) : NaN;
+          if (!isFinite(cant) || cant <= 0) return;
+          if (!isFinite(pu) && isFinite(imp)) pu = imp / cant;
+          if (!isFinite(imp) && isFinite(pu)) imp = cant * pu;
+          if (!isFinite(pu)) return;
+          if (Math.abs(cant * pu - imp) > Math.max(0.5, imp * 0.02)) pu = imp / cant;
+          res.lineas.push({ desc: mergeWrapped(lines).join("\n"), cant: cant, pu: round2(pu) });
+        });
+
+        /* Totales: el importe está en la misma fila que su etiqueta */
+        var amountOn = function(label){
+          var arr = its.filter(function(it){ return it !== label && Math.abs(it.y - label.y) <= 5 && it.x >= label.x + label.w - 1; })
+                       .sort(function(a, b){ return a.x - b.x; });
+          if (!arr.length) return { v: 0, t: "" };
+          var tx = joinItems(arr), v = numFrom(tx);
+          return { v: isFinite(v) ? v : 0, t: tx };
+        };
+        var curText = cand.map(function(it){ return it.s; }).join(" ");
+        totLabels.forEach(function(l){
+          var lt = l.s.trim(), a = amountOn(l);
+          curText += " " + a.t;
+          if (/^(sub\s*total|importe sin impuestos|base imponible)$/i.test(lt)) res.subtotal = a.v;
+          else if (/^(igv|impuestos?)$/i.test(lt)) res.igv = a.v;
+          else if (/^total$/i.test(lt)) res.total = a.v;
+        });
+        res.moneda = (/US\$|USD/i.test(curText) && !/S\/|PEN|soles/i.test(curText)) ? "USD" : "PEN";
+        if (!res.subtotal && res.lineas.length){
+          res.subtotal = round2(res.lineas.reduce(function(s, l){ return s + l.cant * l.pu; }, 0));
+        }
+      }
+    }
+
+    /* Condiciones comerciales: tabla "etiqueta | valor" (las etiquetas ocupan 1-2 renglones; el valor va centrado) */
+    for (var ci = 0; ci < pages.length; ci++){
+      var hasCond = rowsByPage[ci].some(function(rw){ return /^condiciones comerciales/i.test(rw.text); });
+      if (!hasCond) continue;
+      var head = pages[ci].items.filter(function(x){ return /^condiciones comerciales/i.test(x.s.trim()); })[0];
+      var cits = pages[ci].items.filter(function(x){ return x.y < head.y - 3; });
+      var labs = cits.filter(function(x){ return x.x < 100 && x.x + x.w < 110; }).sort(function(a, b){ return b.y - a.y; });
+      var groups = [];
+      labs.forEach(function(x){
+        var g = groups[groups.length - 1];
+        if (g && g.last - x.y <= 13.5){ g.items.push(x); g.last = x.y; }
+        else groups.push({ items: [x], first: x.y, last: x.y });
+      });
+      if (!groups.length) break;
+      for (var gi = 1; gi < groups.length; gi++){
+        if (groups[gi - 1].last - groups[gi].first > 22){ groups = groups.slice(0, gi); break; }
+      }
+      var B = Math.max.apply(null, groups.reduce(function(a, g){ return a.concat(g.items); }, []).map(function(x){ return x.x + x.w; })) + 3;
+      var kinds = [["aceptacion", /acepta/i], ["pago", /forma|pago/i], ["entrega", /tiempo|entrega/i], ["garantia", /garant/i], ["validez", /validez|cotizaci/i]];
+      groups.forEach(function(g, k){
+        var t = g.items.map(function(x){ return x.s; }).join(" ");
+        var kind = null;
+        kinds.forEach(function(kd){ if (!kind && kd[1].test(t)) kind = kd[0]; });
+        var hi = k === 0 ? g.first + 10 : (groups[k - 1].last + g.first) / 2;
+        var lo = k === groups.length - 1 ? g.last - 10 : (g.last + groups[k + 1].first) / 2;
+        if (!kind) return;
+        var vals = cits.filter(function(x){ return x.x >= B && x.y <= hi && x.y > lo; });
+        res.cond[kind] = plain(rowsOf(vals).map(function(rw){ return rw.text; }).join(" "));
+      });
+      break;
+    }
+    return res;
   }
 
   function parseNum(s){
@@ -990,87 +1358,52 @@
     return parseFloat(s);
   }
 
-  function parseHeuristic(lines){
-    var text = lines.join("\n");
-    var res = { numero:"", cliente:"", fecha:"", moneda:"PEN", subtotal:0, igv:0, total:0, lineas:[] };
-
-    var m = text.match(/(?:cotizaci[oó]n|presupuesto|pedido|quotation|order)\s*(?:n[°ºo.]*|#)?\s*:?\s*([A-Z]{0,4}[-\s]?\d{3,}[A-Z0-9-]*)/i);
-    if (m) res.numero = m[1].replace(/\s+/g, "");
-    else { m = text.match(/\b(S\d{4,6}|COT[-\s]?\d+[A-Z0-9-]*)\b/i); if (m) res.numero = m[1]; }
-
-    m = text.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);
-    if (m) res.fecha = m[3] + "-" + ("0" + m[2]).slice(-2) + "-" + ("0" + m[1]).slice(-2);
-    else { m = text.match(/(\d{4})-(\d{2})-(\d{2})/); if (m) res.fecha = m[0]; }
-
-    var usd = (text.match(/US\$|USD/g) || []).length;
-    var pen = (text.match(/S\/|PEN|soles/gi) || []).length;
-    res.moneda = usd > pen ? "USD" : "PEN";
-
-    m = text.match(/(?:cliente|se[ñn]or(?:es)?|raz[oó]n social|customer)\s*[:\-]?\s*([^\n\t]{4,80})/i);
-    if (m) res.cliente = m[1].trim();
-
-    function amountAfter(re){
-      var mm = text.match(re);
-      if (!mm) return 0;
-      var v = parseNum(mm[1]);
-      return isFinite(v) ? v : 0;
-    }
-    res.subtotal = amountAfter(/(?:subtotal|importe sin impuestos|untaxed amount|base imponible|valor de venta|total sin igv)[^\d\n]*([\d][\d.,]*)/i);
-    res.igv = amountAfter(/(?:igv|impuesto)[^\d\n]*([\d][\d.,]*)\s*$/im);
-    var tm = text.match(/^\s*total(?!\s+sin)[^\d\n]*([\d][\d.,]*)\s*$/im);
-    if (tm){ var tv = parseNum(tm[1]); if (isFinite(tv)) res.total = tv; }
-
-    var numTok = /^(?:S\/|US\$|\$)?\s*\d[\d.,]*\s*(?:S\/|US\$|\$|[A-Za-zÁ-ú.]{1,10})?$/i;
-    lines.forEach(function(line){
-      var toks = line.split(/\t| {2,}/).map(function(t){ return t.trim(); }).filter(Boolean);
-      if (toks.length < 4) return;
-      var desc = toks[0];
-      if (numTok.test(desc) || desc.length < 4) return;
-      if (/^(sub\s*total|total|igv|impuesto|importe|descuento|base imponible|cantidad|descripci)/i.test(desc)) return;
-      var nums = toks.slice(1).filter(function(t){ return numTok.test(t); });
-      if (nums.length < 3) return;
-      var last3 = nums.slice(-3).map(parseNum);
-      if (!last3.every(isFinite)) return;
-      var cant = last3[0], pu = last3[1], imp = last3[2];
-      if (cant <= 0 || imp <= 0) return;
-      if (Math.abs(cant * pu - imp) > Math.max(0.5, imp * 0.02)) pu = Math.round(imp / cant * 100) / 100;
-      res.lineas.push({ desc: desc, cant: cant, pu: pu });
-    });
-
-    if (!res.subtotal && res.lineas.length){
-      res.subtotal = round2(res.lineas.reduce(function(s, l){ return s + l.cant * l.pu; }, 0));
-    }
-    return res;
+  function textLines(pages){
+    var out = [];
+    pages.forEach(function(pg){ rowsOf(pg.items).forEach(function(r){ out.push(r.text); }); out.push(""); });
+    return out;
   }
 
   function parseWithClaude(lines){
     var prompt =
-      "Lees cotizaciones comerciales peruanas (generadas por Odoo). Del texto extraído de un PDF, devuelve SOLO un JSON con esta forma exacta:\n" +
-      '{"numero":string,"cliente":string,"fecha":"YYYY-MM-DD" o "","moneda":"PEN" o "USD","subtotal":number,"igv":number,"total":number,"lineas":[{"desc":string,"cant":number,"pu":number}]}\n' +
-      "Reglas: subtotal es la venta SIN IGV; pu es el precio unitario sin IGV (si hay descuento por línea, usa el precio unitario efectivo = importe / cantidad); " +
-      'usa "" o 0 cuando un dato no aparezca; no inventes datos; incluye solo líneas de productos o servicios, no totales ni notas.\n\nTEXTO:\n' +
-      lines.join("\n").slice(0, 12000);
+      "Lees cotizaciones comerciales peruanas. Del texto extraído de un PDF, devuelve SOLO un JSON con esta forma exacta:\n" +
+      '{"numero":string,"cliente":string,"fecha":"YYYY-MM-DD" o "","ruc":string,"direccion":string,"contacto":string,"comercial":string,"asunto":string,"moneda":"PEN" o "USD","subtotal":number,' +
+      '"cond":{"aceptacion":string,"pago":string,"entrega":string,"garantia":string,"validez":string},"lineas":[{"desc":string,"cant":number,"pu":number}]}\n' +
+      "Reglas: subtotal es la venta SIN IGV; pu es el precio unitario sin IGV; desc es la descripción COMPLETA de la fila con sus saltos de línea; " +
+      'asunto es el párrafo de alcance; usa "" o 0 cuando un dato no aparezca; no inventes datos; incluye solo filas de productos o servicios.\n\nTEXTO:\n' +
+      lines.join("\n").slice(0, 14000);
     return sampleNS.json(prompt, { modelTier: "quick" });
   }
 
-  function cleanParsed(p, fallback){
-    var out = {
-      numero: String(p && p.numero || fallback.numero || "").trim(),
-      cliente: String(p && p.cliente || fallback.cliente || "").trim(),
-      fecha: /^\d{4}-\d{2}-\d{2}$/.test(p && p.fecha) ? p.fecha : (fallback.fecha || ""),
-      moneda: (p && p.moneda === "USD") ? "USD" : (p && p.moneda === "PEN" ? "PEN" : fallback.moneda),
-      subtotal: n(p && p.subtotal) || n(fallback.subtotal),
-      lineas: []
-    };
-    var src = (p && Array.isArray(p.lineas) && p.lineas.length) ? p.lineas : fallback.lineas;
-    src.forEach(function(l){
-      var cant = n(l.cant), pu = n(l.pu);
-      if (l && l.desc && cant > 0) out.lineas.push({ desc: String(l.desc).trim(), cant: cant, pu: round2(pu) });
+  function norm(p){
+    var o = emptyParsed();
+    if (!p) return o;
+    ["numero","cliente","ruc","direccion","contacto","comercial","asunto"].forEach(function(k){ o[k] = String(p[k] || "").trim(); });
+    o.fecha = /^\d{4}-\d{2}-\d{2}$/.test(p.fecha) ? p.fecha : "";
+    o.moneda = p.moneda === "USD" ? "USD" : "PEN";
+    o.subtotal = n(p.subtotal);
+    ["aceptacion","pago","entrega","garantia","validez"].forEach(function(k){ o.cond[k] = String(p.cond && p.cond[k] || "").trim(); });
+    (Array.isArray(p.lineas) ? p.lineas : []).forEach(function(l){
+      var cant = n(l && l.cant), pu = n(l && l.pu);
+      if (l && l.desc && cant > 0) o.lineas.push({ desc: String(l.desc).trim(), cant: cant, pu: round2(pu) });
     });
-    if (!out.subtotal && out.lineas.length){
-      out.subtotal = round2(out.lineas.reduce(function(s, l){ return s + l.cant * l.pu; }, 0));
-    }
-    return out;
+    return o;
+  }
+  function mergeFill(a, b){
+    var o = norm(a), x = norm(b);
+    ["numero","cliente","fecha","ruc","direccion","contacto","comercial","asunto"].forEach(function(k){ if (!o[k]) o[k] = x[k]; });
+    if (!o.subtotal) o.subtotal = x.subtotal;
+    if (!o.lineas.length) o.lineas = x.lineas;
+    Object.keys(o.cond).forEach(function(k){ if (!o.cond[k]) o.cond[k] = x.cond[k]; });
+    if (!o.subtotal && o.lineas.length) o.subtotal = round2(o.lineas.reduce(function(s, l){ return s + l.cant * l.pu; }, 0));
+    return o;
+  }
+  function isConfident(p){
+    return !!(p.numero && p.cliente && p.fecha && p.lineas.length && p.subtotal);
+  }
+  function fileHints(name){
+    var m = String(name).match(/([A-Z]{2,5}-\d{2,})/);
+    return { numero: m ? m[1] : "" };
   }
 
   function setStatus(msg, kind){
@@ -1082,9 +1415,10 @@
   function applyQuote(parsed, fileName){
     var q = state.cotizacion;
     q.archivo = fileName;
-    if (parsed.numero) q.numero = parsed.numero;
-    if (parsed.cliente) q.cliente = parsed.cliente;
-    if (parsed.fecha) q.fecha = parsed.fecha;
+    q.numero = parsed.numero; q.cliente = parsed.cliente; q.fecha = parsed.fecha;
+    q.ruc = parsed.ruc; q.direccion = parsed.direccion; q.contacto = parsed.contacto;
+    q.comercial = parsed.comercial; q.asunto = parsed.asunto;
+    q.cond = parsed.cond;
     q.moneda = parsed.moneda;
     q.lineas = parsed.lineas;
     q.subtotal = parsed.subtotal;
@@ -1099,29 +1433,24 @@
     var isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
     if (!isPdf){ setStatus("Ese archivo no es un PDF. Sube la cotización en formato PDF.", "err"); return; }
     setStatus("Leyendo " + file.name + "…");
-    var lines;
-    extractPdfLines(file).then(function(ls){
-      lines = ls;
-      if (!ls.join("").trim()){
-        throw new Error("sin-texto");
-      }
-      var heur;
-      try { heur = parseHeuristic(ls); }
-      catch(e){ heur = { numero:"", cliente:"", fecha:"", moneda:"PEN", subtotal:0, lineas:[] }; }
-      if (!sampleNS || typeof sampleNS.json !== "function") return { parsed: cleanParsed(null, heur), via: "basic" };
-      setStatus("Interpretando la cotización con Claude…");
-      return Promise.resolve().then(function(){ return parseWithClaude(ls); }).then(function(r){
-        return { parsed: cleanParsed(r, heur), via: "claude" };
-      }).catch(function(){
-        return { parsed: cleanParsed(null, heur), via: "basic" };
-      });
+    extractPdf(file).then(function(pages){
+      var total = pages.reduce(function(s, pg){ return s + pg.items.length; }, 0);
+      if (!total) throw new Error("sin-texto");
+      var st;
+      try { st = norm(parseStructured(pages)); } catch(e){ st = emptyParsed(); }
+      if (!st.numero) st.numero = fileHints(file.name).numero;
+      if (isConfident(st) || !sampleNS || typeof sampleNS.json !== "function") return { parsed: st, via: "pdf" };
+      setStatus("Completando datos faltantes con Claude…");
+      return Promise.resolve().then(function(){ return parseWithClaude(textLines(pages)); }).then(function(r){
+        return { parsed: mergeFill(st, r), via: "claude" };
+      }).catch(function(){ return { parsed: st, via: "pdf" }; });
     }).then(function(r){
       applyQuote(r.parsed, file.name);
       var nl = r.parsed.lineas.length;
-      var base = file.name + " — " + nl + (nl === 1 ? " línea" : " líneas") + " leída" + (nl === 1 ? "" : "s");
+      var base = file.name + " — " + nl + (nl === 1 ? " fila leída" : " filas leídas");
       if (!r.parsed.subtotal) setStatus(base + ". No se detectó el total: ingrésalo en \"Venta sin IGV\".", "err");
-      else if (r.via === "claude") setStatus(base + " con Claude. Revisa que los datos coincidan con el PDF.", "ok");
-      else setStatus(base + " con lectura automática básica. Revisa y corrige los datos.", "ok");
+      else if (!r.parsed.cliente || !r.parsed.numero || !nl) setStatus(base + ". Faltan datos que no se pudieron leer: complétalos a mano.", "err");
+      else setStatus(base + ", cliente, fecha y condiciones cargados. Revisa que coincidan con el PDF.", "ok");
     }).catch(function(err){
       var name = err && err.name || "", msg = err && err.message || String(err);
       var detail = (name && name !== "Error" ? name + ": " : "") + msg;
@@ -1139,7 +1468,6 @@
       }
     });
   }
-
   $("pickBtn").addEventListener("click", function(){ $("pdfInput").click(); });
   $("pdfInput").addEventListener("change", function(){
     handleFile(this.files && this.files[0]);
@@ -1169,7 +1497,8 @@
   }
 
   $("resetBtn").addEventListener("click", function(){
-    state.cotizacion = { archivo:"", numero:"", cliente:"", fecha:todayIso, moneda:"PEN", tc:3.75, subtotal:0, lineas:[] };
+    state.cotizacion = { archivo:"", numero:"", cliente:"", ruc:"", direccion:"", contacto:"", comercial:"", asunto:"",
+      cond:{ aceptacion:"", pago:"", entrega:"", garantia:"", validez:"" }, fecha:todayIso, moneda:"PEN", tc:3.75, subtotal:0, lineas:[] };
     state.gastos = { labor:[SECTIONS.labor.def()], materials:[SECTIONS.materials.def()], transport:[SECTIONS.transport.def()] };
     fillQuoteFields();
     ["lines","labor","materials","transport"].forEach(renderRows);
@@ -1184,7 +1513,9 @@
     var L = [];
     L.push("CONTROL DIARIO DE PROYECTOS — COSEINCO");
     L.push("Cotización: " + (q.numero || "—") + (q.fecha ? " (" + q.fecha + ")" : ""));
-    L.push("Cliente: " + (q.cliente || "—"));
+    L.push("Cliente: " + (q.cliente || "—") + (q.ruc ? " (RUC " + q.ruc + ")" : ""));
+    if (q.contacto) L.push("Contacto: " + q.contacto);
+    if (q.comercial) L.push("Comercial: " + q.comercial);
     L.push("");
     L.push("VENTA");
     L.push("Venta sin IGV: " + fmtCur(n(q.subtotal), q.moneda) + (q.moneda === "USD" ? " (TC " + n(q.tc) + " → " + fmt(venta) + ")" : ""));
