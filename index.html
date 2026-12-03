@@ -393,6 +393,9 @@
   .btn:disabled{ opacity:.5; cursor:not-allowed; }
   .btn:disabled:hover{ filter:none; border-color:var(--line); color:var(--ink-soft); }
   .btn.inline{ flex:none; }
+  .toolbar{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:16px; }
+  .toolbar .tb-label{ font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint); margin-right:4px; }
+  textarea.desc-min{ height:66px; min-height:66px; resize:vertical; overflow:auto; }
 
   .toast{
     position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px);
@@ -424,6 +427,16 @@
 
   <div class="layout">
     <div class="main">
+
+      <div class="toolbar" role="toolbar" aria-label="Acciones del proyecto">
+        <span class="tb-label">Proyecto</span>
+        <button class="btn primary inline" id="resetBtn" type="button">Limpiar</button>
+        <button class="btn primary inline" id="loadBtn" type="button">Abrir proyecto</button>
+        <button class="btn primary inline" id="grabBtn" type="button">Grabar en disco</button>
+        <button class="btn primary inline" id="saveBtn" type="button">Guardar como HTML</button>
+        <button class="btn primary inline" id="pdfBtn" type="button">Guardar como PDF</button>
+        <input id="loadInput" type="file" accept=".json,application/json" hidden>
+      </div>
 
       <section class="panel" id="ventaPanel" aria-labelledby="ventaTitle">
         <div class="panel-head">
@@ -650,10 +663,6 @@
       </div>
 
       <div class="actions">
-        <button class="btn ghost" id="resetBtn" type="button">Nuevo proyecto</button>
-        <button class="btn ghost" id="saveBtn" type="button">Guardar como HTML</button>
-      </div>
-      <div class="actions">
         <button class="btn primary" id="copyBtn" type="button">Copiar resumen</button>
       </div>
     </aside>
@@ -822,7 +831,7 @@
     cfg.cols.forEach(function(c){
       var isNum = c.t === "number";
       if (c.t === "textarea"){
-        html += '<div><span class="col-label">' + c.l + '</span><textarea rows="3" data-f="' + c.f +
+        html += '<div><span class="col-label">' + c.l + '</span><textarea rows="3" class="desc-min" data-f="' + c.f +
           '" aria-label="' + c.l + '">' + escapeAttr(item[c.f]) + '</textarea></div>';
         return;
       }
@@ -843,7 +852,7 @@
     container.querySelectorAll("textarea").forEach(autosize);
   }
   function autosize(el){
-    if (!el.scrollHeight) return;
+    if (!el.scrollHeight || el.classList.contains("desc-min")) return;
     el.style.height = "auto";
     el.style.height = Math.min(el.scrollHeight + 2, 260) + "px";
   }
@@ -1498,16 +1507,17 @@
 
   $("resetBtn").addEventListener("click", function(){
     state.cotizacion = { archivo:"", numero:"", cliente:"", ruc:"", direccion:"", contacto:"", comercial:"", asunto:"",
-      cond:{ aceptacion:"", pago:"", entrega:"", garantia:"", validez:"" }, fecha:todayIso, moneda:"PEN", tc:3.75, subtotal:0, lineas:[] };
+      cond:{ aceptacion:"", pago:"", entrega:"", garantia:"", validez:"" }, fecha:"", moneda:"PEN", tc:3.75, subtotal:0, lineas:[] };
     state.gastos = { labor:[SECTIONS.labor.def()], materials:[SECTIONS.materials.def()], transport:[SECTIONS.transport.def()] };
     fillQuoteFields();
     ["lines","labor","materials","transport"].forEach(renderRows);
     setStatus("Arrastra el archivo aquí o elige uno desde tu equipo.");
     hideExampleNote();
     recalc();
+    showToast("Datos borrados");
   });
 
-  $("copyBtn").addEventListener("click", function(){
+  function buildSummary(){
     var q = state.cotizacion;
     var venta = ventaSoles(), gastos = gastosTotal(), utilidad = venta - gastos;
     var L = [];
@@ -1534,7 +1544,11 @@
     L.push("Total de gastos: " + fmt(gastos));
     L.push("Utilidad: " + fmt(utilidad));
     L.push("Margen real: " + (venta > 0 ? pct(utilidad / venta * 100) : "—"));
-    var text = L.join("\n");
+    return L;
+  }
+
+  $("copyBtn").addEventListener("click", function(){
+    var text = buildSummary().join("\n");
 
     function fallbackCopy(){
       var ta = document.createElement("textarea");
@@ -1553,8 +1567,10 @@
   var downloadsNS = null;
   var saveBtn = $("saveBtn");
   function disableSave(title){
-    saveBtn.disabled = true;
-    saveBtn.title = title || "Guardado no disponible en esta vista";
+    [saveBtn, $("grabBtn"), $("pdfBtn")].forEach(function(b){
+      b.disabled = true;
+      b.title = title || "Guardado no disponible en esta vista";
+    });
   }
   if (window.claude && typeof window.claude.use === "function"){
     window.claude.use("downloads").then(function(ns){
@@ -1585,6 +1601,105 @@
     html = html.replace('<div class="example-note" id="exampleNote">', '<div class="example-note" id="exampleNote" style="display:none">');
     return html;
   }
+
+  var grabBtn = $("grabBtn"), pdfBtn = $("pdfBtn");
+  function offerSave(filename, data, okMsg){
+    if (!downloadsNS){ showToast("Guardado no disponible aquí"); return; }
+    downloadsNS.save({ filename: filename, data: data }).then(function(res){
+      showToast(res.status === "saved" ? okMsg : "Archivo enviado");
+    }).catch(function(err){
+      if (err && err.code === "declined") return;
+      showToast("No se pudo guardar el archivo");
+    });
+  }
+  function baseName(){ var q = state.cotizacion; return "control-" + slugify(q.numero || q.cliente); }
+
+  grabBtn.addEventListener("click", function(){
+    offerSave(baseName() + ".json", JSON.stringify({ app:"control-proyectos-coseinco", v:1, state: state }, null, 1), "Proyecto grabado");
+  });
+  $("loadBtn").addEventListener("click", function(){ $("loadInput").click(); });
+  $("loadInput").addEventListener("change", function(){
+    var file = this.files && this.files[0]; this.value = "";
+    if (!file) return;
+    file.text().then(function(txt){
+      var d = JSON.parse(txt), st = d && d.state;
+      if (!st || !st.cotizacion || !st.gastos) throw new Error("formato");
+      var q0 = state.cotizacion;
+      state.cotizacion = Object.assign({ archivo:"", numero:"", cliente:"", ruc:"", direccion:"", contacto:"", comercial:"", asunto:"", fecha:"", moneda:"PEN", tc:3.75, subtotal:0, lineas:[] }, st.cotizacion);
+      state.cotizacion.cond = Object.assign({ aceptacion:"", pago:"", entrega:"", garantia:"", validez:"" }, st.cotizacion.cond || {});
+      if (!Array.isArray(state.cotizacion.lineas)) state.cotizacion.lineas = [];
+      ["labor","materials","transport"].forEach(function(k){
+        var arr = st.gastos[k];
+        state.gastos[k] = Array.isArray(arr) && arr.length ? arr : [SECTIONS[k].def()];
+      });
+      fillQuoteFields();
+      ["lines","labor","materials","transport"].forEach(renderRows);
+      setStatus(state.cotizacion.archivo ? "Cotización: " + state.cotizacion.archivo : "Proyecto abierto.", "ok");
+      hideExampleNote();
+      recalc();
+      showToast("Proyecto abierto");
+    }).catch(function(){ showToast("Ese archivo no es un proyecto válido"); });
+  });
+
+  /* PDF simple (texto) generado en la página */
+  function pdfEsc(t){
+    return String(t).replace(/\u2014|\u2013/g, "-").replace(/\u2192/g, "=>").replace(/[^\x20-\xFF]/g, "?")
+      .replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  }
+  function wrapLine(t, max){
+    var out = [];
+    while (t.length > max){
+      var k = t.lastIndexOf(" ", max);
+      if (k < max * 0.5) k = max;
+      out.push(t.slice(0, k)); t = "    " + t.slice(k).replace(/^ +/, "");
+    }
+    out.push(t);
+    return out;
+  }
+  function makePdf(lines){
+    var rows = [];
+    lines.forEach(function(l){ wrapLine(l, 95).forEach(function(x){ rows.push(x); }); });
+    var perPage = 56, pages = [];
+    for (var i = 0; i < rows.length; i += perPage) pages.push(rows.slice(i, i + perPage));
+    if (!pages.length) pages.push([""]);
+    var objs = [], N = pages.length;
+    objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+    var kids = pages.map(function(_, k){ return (5 + k * 2) + " 0 R"; }).join(" ");
+    objs[2] = "<< /Type /Pages /Kids [" + kids + "] /Count " + N + " >>";
+    objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+    objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+    pages.forEach(function(pg, k){
+      var cs = "BT\n/F1 10 Tf\n13 TL\n50 800 Td\n";
+      pg.forEach(function(l, j){
+        var bold = (k === 0 && j === 0) || /^[A-ZÁÉÍÓÚÑ ]{4,}$/.test(l);
+        cs += (bold ? "/F2 10 Tf\n" : "/F1 10 Tf\n") + "(" + pdfEsc(l) + ") Tj T*\n";
+      });
+      cs += "ET";
+      objs[5 + k * 2] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + (6 + k * 2) + " 0 R >>";
+      objs[6 + k * 2] = "<< /Length " + cs.length + " >>\nstream\n" + cs + "\nendstream";
+    });
+    var out = "%PDF-1.4\n", offs = [];
+    for (var o = 1; o < objs.length; o++){ offs[o] = out.length; out += o + " 0 obj\n" + objs[o] + "\nendobj\n"; }
+    var xref = out.length;
+    out += "xref\n0 " + objs.length + "\n0000000000 65535 f \n";
+    for (var p = 1; p < objs.length; p++) out += ("0000000000" + offs[p]).slice(-10) + " 00000 n \n";
+    out += "trailer\n<< /Size " + objs.length + " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+    var bytes = new Uint8Array(out.length);
+    for (var b = 0; b < out.length; b++) bytes[b] = out.charCodeAt(b) & 255;
+    return bytes;
+  }
+  pdfBtn.addEventListener("click", function(){
+    var q = state.cotizacion, L = buildSummary();
+    L.push("");
+    L.push("DETALLE DE LA COTIZACION");
+    q.lineas.forEach(function(l, k){
+      var d = String(l.desc || "").split("\n");
+      L.push((k + 1) + ". " + d[0]);
+      d.slice(1).forEach(function(x){ L.push("    " + x); });
+      L.push("    " + l.cant + " x " + fmtCur(n(l.pu), q.moneda) + " = " + fmtCur(n(l.cant) * n(l.pu), q.moneda));
+    });
+    offerSave(baseName() + ".pdf", makePdf(L), "PDF guardado");
+  });
 
   saveBtn.addEventListener("click", function(){
     if (!downloadsNS){ showToast("Guardado no disponible aquí"); return; }
